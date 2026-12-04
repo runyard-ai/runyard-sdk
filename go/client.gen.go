@@ -204,8 +204,9 @@ const (
 
 // Defines values for ConnectAppSource.
 const (
-	AppFromConsole ConnectAppSource = "console"
-	AppFromRelease ConnectAppSource = "release"
+	AppFromConsole  ConnectAppSource = "console"
+	AppFromPlatform ConnectAppSource = "platform"
+	AppFromRelease  ConnectAppSource = "release"
 )
 
 // Defines values for ConnectDecisionCodeChallengeMethod.
@@ -443,6 +444,7 @@ const (
 
 // Defines values for Scope.
 const (
+	AppsWrite      Scope = "apps.write"
 	BrokersWrite   Scope = "brokers.write"
 	KeysAdmin      Scope = "keys.admin"
 	ProfilesWrite  Scope = "profiles.write"
@@ -1375,7 +1377,7 @@ type ConfirmSignIn struct {
 // ConnectApp An application that may ask the workspace's admins for a key
 // (`GET /v1/connect/authorize`). Its secret is never here, nor its hash.
 type ConnectApp struct {
-	// CreatedAt When it was registered; a release's has none.
+	// CreatedAt When it was registered, or the platform first declared it; a release's has none.
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
 
 	// Id An application's id, its OAuth `client_id`.
@@ -1390,7 +1392,7 @@ type ConnectApp struct {
 	// Scopes What its keys may hold, over what is the application's own. Of `sessions.read sessions.write sessions.delete profiles.write providers.write brokers.write triggers.write triggers.fire`, and all of them unsaid. Its keys are minted by connect, of what their approver holds too, or by an admin (`POST /v1/keys` with `app`).
 	Scopes []Scope `json:"scopes"`
 
-	// Source `release`: named by the release (`--apps-file`), and changed only by another; `console`: registered by an admin, here.
+	// Source `release`: named by the release (`--apps-file`), and changed only by another; `console`: registered by an admin, here; `platform`: declared by the platform (`PUT /v1/connect/apps/{appId}`), and changed or removed only by it.
 	Source ConnectAppSource `json:"source"`
 }
 
@@ -1409,7 +1411,7 @@ type ConnectAppRef struct {
 	Name string       `json:"name"`
 }
 
-// ConnectAppSource `release`: named by the release (`--apps-file`), and changed only by another; `console`: registered by an admin, here.
+// ConnectAppSource `release`: named by the release (`--apps-file`), and changed only by another; `console`: registered by an admin, here; `platform`: declared by the platform (`PUT /v1/connect/apps/{appId}`), and changed or removed only by it.
 type ConnectAppSource string
 
 // ConnectConsent defines model for ConnectConsent.
@@ -3004,7 +3006,7 @@ type QuotaAmounts struct {
 
 // RegisteredConnectApp defines model for RegisteredConnectApp.
 type RegisteredConnectApp struct {
-	// CreatedAt When it was registered; a release's has none.
+	// CreatedAt When it was registered, or the platform first declared it; a release's has none.
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
 
 	// Id An application's id, its OAuth `client_id`.
@@ -3022,7 +3024,7 @@ type RegisteredConnectApp struct {
 	// Secret What the application authenticates with, as the password of HTTP Basic at `POST /v1/connect/token`. In this answer and nowhere else.
 	Secret string `json:"secret"`
 
-	// Source `release`: named by the release (`--apps-file`), and changed only by another; `console`: registered by an admin, here.
+	// Source `release`: named by the release (`--apps-file`), and changed only by another; `console`: registered by an admin, here; `platform`: declared by the platform (`PUT /v1/connect/apps/{appId}`), and changed or removed only by it.
 	Source ConnectAppSource `json:"source"`
 }
 
@@ -3241,6 +3243,7 @@ type Schedule struct {
 // | `users.admin` | invite people into the workspace, make them its admins or members, remove them |
 // | `settings.write` | change the workspace's settings |
 // | `usage.read` | read the workspace's usage (`GET /v1/usage`), and nothing else: what the platform bills it by |
+// | `apps.write` | declare and remove the applications the platform connects to the workspace (`PUT /v1/connect/apps/{appId}`): the platform's alone |
 //
 // A member holds `sessions.read`, `sessions.write`, `sessions.delete`,
 // `sandbox`, `keys.admin` and `providers.write`, over what is theirs;
@@ -3248,6 +3251,8 @@ type Schedule struct {
 // holds what it was given of what its person holds now. The platform,
 // calling with a platform token, holds what the token names of
 // `--platform-scopes`, and never `keys.admin` or `users.admin`.
+// `apps.write` is the platform's alone: no person, key or
+// application holds it.
 type Scope string
 
 // SelfDirectory What the platform last said the caller's person may reach, as its `GET /api/me` lists it.

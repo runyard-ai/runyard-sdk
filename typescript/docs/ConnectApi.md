@@ -10,7 +10,7 @@ All URIs are relative to *http://127.0.0.1:8140*
 | [**listConnectApps**](ConnectApi.md#listconnectapps) | **GET** /v1/connect/apps | The applications that may connect to the workspace |
 | [**listConnectLinks**](ConnectApi.md#listconnectlinks) | **GET** /v1/connect/links | The applications connected to the workspace |
 | [**registerConnectApp**](ConnectApi.md#registerconnectapp) | **POST** /v1/connect/apps | Register an application |
-| [**removeConnectApp**](ConnectApi.md#removeconnectapp) | **DELETE** /v1/connect/apps/{appId} | Remove a registered application, and its links |
+| [**removeConnectApp**](ConnectApi.md#removeconnectapp) | **DELETE** /v1/connect/apps/{appId} | Remove an application, and its links |
 | [**revokeConnectLink**](ConnectApi.md#revokeconnectlink) | **DELETE** /v1/connect/links/{linkId} | Disconnect an application |
 
 
@@ -266,7 +266,7 @@ example().catch(console.error);
 
 The applications that may connect to the workspace
 
-Every application the workspace knows: those its release names (&#x60;--apps-file&#x60;, &#x60;source: release&#x60;), which are changed only by a new release, and those an admin registered here (&#x60;source: console&#x60;). Never a secret, nor its hash. An admin\&#39;s, with &#x60;keys.admin&#x60;. 
+Every application the workspace knows: those its release names (&#x60;--apps-file&#x60;, &#x60;source: release&#x60;), which are changed only by a new release; those the platform declared here when it handed the workspace a connect request (&#x60;source: platform&#x60;), which are changed only by the platform; and those an admin registered here (&#x60;source: console&#x60;). An application the release names and the platform declared too is listed once, as the release\&#39;s. Never a secret, nor its hash. An admin\&#39;s, with &#x60;keys.admin&#x60;. 
 
 ### Example
 
@@ -322,7 +322,7 @@ This endpoint does not need any parameter.
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **200** | The applications, release ones first, each group by id. |  -  |
+| **200** | The applications, release ones first, then the others by id. |  -  |
 | **401** | No key, or not a working one — one answer for every cause. |  -  |
 | **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
 
@@ -404,7 +404,7 @@ This endpoint does not need any parameter.
 
 Register an application
 
-For a workspace no platform passes applications to — a self-hosted one — or one more beside them. The secret the application authenticates with at &#x60;POST /v1/connect/token&#x60; is made here and is in this answer and nowhere else, ever: only its SHA-256 is kept. An admin\&#39;s, with &#x60;keys.admin&#x60;. An id already taken, by a release application or a registered one, is &#x60;409 conflict&#x60;. 
+For a workspace no platform passes applications to — a self-hosted one — or one more beside them. The secret the application authenticates with at &#x60;POST /v1/connect/token&#x60; is made here and is in this answer and nowhere else, ever: only its SHA-256 is kept. An admin\&#39;s, with &#x60;keys.admin&#x60;. An id already taken, by a release application, one the platform declared or a registered one, is &#x60;409 conflict&#x60;. 
 
 ### Example
 
@@ -481,9 +481,9 @@ example().catch(console.error);
 
 > removeConnectApp(appId)
 
-Remove a registered application, and its links
+Remove an application, and its links
 
-An application registered in the console goes, and every link made with it is revoked with it: their keys stop working at once. A release\&#39;s application is the release\&#39;s to remove: &#x60;409 managed&#x60;. An admin\&#39;s, with &#x60;keys.admin&#x60;. 
+The application goes, and every link made with it is revoked with it: their keys stop working at once. What its keys made is kept.  An admin, with &#x60;keys.admin&#x60;, removes one registered in the console. A release\&#39;s application is the release\&#39;s to remove, and one the platform declared the platform\&#39;s: &#x60;409 managed&#x60;.  The platform, with a platform token holding &#x60;apps.write&#x60;, removes one it declared, and nothing else: one of the release, or one an admin registered, is &#x60;409 managed&#x60;. 
 
 ### Example
 
@@ -551,7 +551,7 @@ example().catch(console.error);
 | **401** | No key, or not a working one — one answer for every cause. |  -  |
 | **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
 | **404** | Nothing by that id. |  -  |
-| **409** | The application is the release\&#39;s (&#x60;managed&#x60;). |  -  |
+| **409** | The application is the release\&#39;s, or the platform\&#39;s, or (to the platform) an admin\&#39;s (&#x60;managed&#x60;). |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

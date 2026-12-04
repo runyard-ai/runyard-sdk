@@ -55,7 +55,7 @@ export interface RegisteredConnectApp {
      */
     source: ConnectAppSource;
     /**
-     * When it was registered; a release's has none.
+     * When it was registered, or the platform first declared it; a release's has none.
      */
     createdAt?: Date;
     /**

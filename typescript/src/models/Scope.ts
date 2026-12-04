@@ -29,6 +29,7 @@
  * | `users.admin` | invite people into the workspace, make them its admins or members, remove them |
  * | `settings.write` | change the workspace's settings |
  * | `usage.read` | read the workspace's usage (`GET /v1/usage`), and nothing else: what the platform bills it by |
+ * | `apps.write` | declare and remove the applications the platform connects to the workspace (`PUT /v1/connect/apps/{appId}`): the platform's alone |
  * 
  * A member holds `sessions.read`, `sessions.write`, `sessions.delete`,
  * `sandbox`, `keys.admin` and `providers.write`, over what is theirs;
@@ -36,6 +37,8 @@
  * holds what it was given of what its person holds now. The platform,
  * calling with a platform token, holds what the token names of
  * `--platform-scopes`, and never `keys.admin` or `users.admin`.
+ * `apps.write` is the platform's alone: no person, key or
+ * application holds it.
  * 
  * @export
  */
@@ -53,6 +56,7 @@ export const Scope = {
     UsersAdmin: 'users.admin',
     SettingsWrite: 'settings.write',
     UsageRead: 'usage.read',
+    AppsWrite: 'apps.write',
 } as const;
 export type Scope = typeof Scope[keyof typeof Scope];
 

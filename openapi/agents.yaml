@@ -604,11 +604,15 @@ paths:
       description: |
         Every application the workspace knows: those its release names
         (`--apps-file`, `source: release`), which are changed only by a new
-        release, and those an admin registered here (`source: console`).
-        Never a secret, nor its hash. An admin's, with `keys.admin`.
+        release; those the platform declared here when it handed the
+        workspace a connect request (`source: platform`), which are changed
+        only by the platform; and those an admin registered here
+        (`source: console`). An application the release names and the
+        platform declared too is listed once, as the release's. Never a
+        secret, nor its hash. An admin's, with `keys.admin`.
       responses:
         "200":
-          description: The applications, release ones first, each group by id.
+          description: The applications, release ones first, then the others by id.
           content:
             application/json:
               schema: {$ref: "#/components/schemas/ConnectAppList"}
@@ -625,7 +629,8 @@ paths:
         authenticates with at `POST /v1/connect/token` is made here and is in
         this answer and nowhere else, ever: only its SHA-256 is kept. An
         admin's, with `keys.admin`. An id already taken, by a release
-        application or a registered one, is `409 conflict`.
+        application, one the platform declared or a registered one, is
+        `409 conflict`.
       requestBody:
         required: true
         content:
@@ -652,12 +657,18 @@ paths:
       operationId: removeConnectApp
       x-public: true
       tags: [Connect]
-      summary: Remove a registered application, and its links
+      summary: Remove an application, and its links
       description: |
-        An application registered in the console goes, and every link made
-        with it is revoked with it: their keys stop working at once. A
-        release's application is the release's to remove: `409 managed`.
-        An admin's, with `keys.admin`.
+        The application goes, and every link made with it is revoked with
+        it: their keys stop working at once. What its keys made is kept.
+
+        An admin, with `keys.admin`, removes one registered in the console.
+        A release's application is the release's to remove, and one the
+        platform declared the platform's: `409 managed`.
+
+        The platform, with a platform token holding `apps.write`, removes
+        one it declared, and nothing else: one of the release, or one an
+        admin registered, is `409 managed`.
       responses:
         "204":
           description: Gone, with its links.
@@ -665,7 +676,7 @@ paths:
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
         "409":
-          description: The application is the release's (`managed`).
+          description: The application is the release's, or the platform's, or (to the platform) an admin's (`managed`).
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Error"}
@@ -4587,6 +4598,7 @@ components:
         - users.admin
         - settings.write
         - usage.read
+        - apps.write
       description: |
         | scope | lets a key |
         |---|---|
@@ -4603,6 +4615,7 @@ components:
         | `users.admin` | invite people into the workspace, make them its admins or members, remove them |
         | `settings.write` | change the workspace's settings |
         | `usage.read` | read the workspace's usage (`GET /v1/usage`), and nothing else: what the platform bills it by |
+        | `apps.write` | declare and remove the applications the platform connects to the workspace (`PUT /v1/connect/apps/{appId}`): the platform's alone |
 
         A member holds `sessions.read`, `sessions.write`, `sessions.delete`,
         `sandbox`, `keys.admin` and `providers.write`, over what is theirs;
@@ -4610,6 +4623,8 @@ components:
         holds what it was given of what its person holds now. The platform,
         calling with a platform token, holds what the token names of
         `--platform-scopes`, and never `keys.admin` or `users.admin`.
+        `apps.write` is the platform's alone: no person, key or
+        application holds it.
     Owner:
       type: string
       pattern: "^(app:[a-z][a-z0-9-]{0,62}|[^@\\s]+@[^@\\s]+)$"
@@ -5090,13 +5105,13 @@ components:
         createdAt:
           type: string
           format: date-time
-          description: When it was registered; a release's has none.
+          description: When it was registered, or the platform first declared it; a release's has none.
     ConnectAppSource:
       type: string
-      enum: [release, console]
-      x-enum-varnames: [AppFromRelease, AppFromConsole]
+      enum: [release, console, platform]
+      x-enum-varnames: [AppFromRelease, AppFromConsole, AppFromPlatform]
       description: >-
-        `release`: named by the release (`--apps-file`), and changed only by another; `console`: registered by an admin, here.
+        `release`: named by the release (`--apps-file`), and changed only by another; `console`: registered by an admin, here; `platform`: declared by the platform (`PUT /v1/connect/apps/{appId}`), and changed or removed only by it.
     ConnectAppList:
       type: object
       required: [items]

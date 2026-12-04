@@ -212,7 +212,7 @@ export interface ConnectApiInterface {
     listConnectAppsRequestOpts(): Promise<runtime.RequestOpts>;
 
     /**
-     * Every application the workspace knows: those its release names (`--apps-file`, `source: release`), which are changed only by a new release, and those an admin registered here (`source: console`). Never a secret, nor its hash. An admin\'s, with `keys.admin`. 
+     * Every application the workspace knows: those its release names (`--apps-file`, `source: release`), which are changed only by a new release; those the platform declared here when it handed the workspace a connect request (`source: platform`), which are changed only by the platform; and those an admin registered here (`source: console`). An application the release names and the platform declared too is listed once, as the release\'s. Never a secret, nor its hash. An admin\'s, with `keys.admin`. 
      * @summary The applications that may connect to the workspace
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -221,7 +221,7 @@ export interface ConnectApiInterface {
     listConnectAppsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ConnectAppList>>;
 
     /**
-     * Every application the workspace knows: those its release names (`--apps-file`, `source: release`), which are changed only by a new release, and those an admin registered here (`source: console`). Never a secret, nor its hash. An admin\'s, with `keys.admin`. 
+     * Every application the workspace knows: those its release names (`--apps-file`, `source: release`), which are changed only by a new release; those the platform declared here when it handed the workspace a connect request (`source: platform`), which are changed only by the platform; and those an admin registered here (`source: console`). An application the release names and the platform declared too is listed once, as the release\'s. Never a secret, nor its hash. An admin\'s, with `keys.admin`. 
      * The applications that may connect to the workspace
      */
     listConnectApps(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ConnectAppList>;
@@ -257,7 +257,7 @@ export interface ConnectApiInterface {
     registerConnectAppRequestOpts(requestParameters: RegisterConnectAppRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * For a workspace no platform passes applications to — a self-hosted one — or one more beside them. The secret the application authenticates with at `POST /v1/connect/token` is made here and is in this answer and nowhere else, ever: only its SHA-256 is kept. An admin\'s, with `keys.admin`. An id already taken, by a release application or a registered one, is `409 conflict`. 
+     * For a workspace no platform passes applications to — a self-hosted one — or one more beside them. The secret the application authenticates with at `POST /v1/connect/token` is made here and is in this answer and nowhere else, ever: only its SHA-256 is kept. An admin\'s, with `keys.admin`. An id already taken, by a release application, one the platform declared or a registered one, is `409 conflict`. 
      * @summary Register an application
      * @param {NewConnectApp} newConnectApp 
      * @param {*} [options] Override http request option.
@@ -267,7 +267,7 @@ export interface ConnectApiInterface {
     registerConnectAppRaw(requestParameters: RegisterConnectAppRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RegisteredConnectApp>>;
 
     /**
-     * For a workspace no platform passes applications to — a self-hosted one — or one more beside them. The secret the application authenticates with at `POST /v1/connect/token` is made here and is in this answer and nowhere else, ever: only its SHA-256 is kept. An admin\'s, with `keys.admin`. An id already taken, by a release application or a registered one, is `409 conflict`. 
+     * For a workspace no platform passes applications to — a self-hosted one — or one more beside them. The secret the application authenticates with at `POST /v1/connect/token` is made here and is in this answer and nowhere else, ever: only its SHA-256 is kept. An admin\'s, with `keys.admin`. An id already taken, by a release application, one the platform declared or a registered one, is `409 conflict`. 
      * Register an application
      */
     registerConnectApp(requestParameters: RegisterConnectAppRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RegisteredConnectApp>;
@@ -281,8 +281,8 @@ export interface ConnectApiInterface {
     removeConnectAppRequestOpts(requestParameters: RemoveConnectAppRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * An application registered in the console goes, and every link made with it is revoked with it: their keys stop working at once. A release\'s application is the release\'s to remove: `409 managed`. An admin\'s, with `keys.admin`. 
-     * @summary Remove a registered application, and its links
+     * The application goes, and every link made with it is revoked with it: their keys stop working at once. What its keys made is kept.  An admin, with `keys.admin`, removes one registered in the console. A release\'s application is the release\'s to remove, and one the platform declared the platform\'s: `409 managed`.  The platform, with a platform token holding `apps.write`, removes one it declared, and nothing else: one of the release, or one an admin registered, is `409 managed`. 
+     * @summary Remove an application, and its links
      * @param {string} appId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -291,8 +291,8 @@ export interface ConnectApiInterface {
     removeConnectAppRaw(requestParameters: RemoveConnectAppRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * An application registered in the console goes, and every link made with it is revoked with it: their keys stop working at once. A release\'s application is the release\'s to remove: `409 managed`. An admin\'s, with `keys.admin`. 
-     * Remove a registered application, and its links
+     * The application goes, and every link made with it is revoked with it: their keys stop working at once. What its keys made is kept.  An admin, with `keys.admin`, removes one registered in the console. A release\'s application is the release\'s to remove, and one the platform declared the platform\'s: `409 managed`.  The platform, with a platform token holding `apps.write`, removes one it declared, and nothing else: one of the release, or one an admin registered, is `409 managed`. 
+     * Remove an application, and its links
      */
     removeConnectApp(requestParameters: RemoveConnectAppRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
 
@@ -606,7 +606,7 @@ export class ConnectApi extends runtime.BaseAPI implements ConnectApiInterface {
     }
 
     /**
-     * Every application the workspace knows: those its release names (`--apps-file`, `source: release`), which are changed only by a new release, and those an admin registered here (`source: console`). Never a secret, nor its hash. An admin\'s, with `keys.admin`. 
+     * Every application the workspace knows: those its release names (`--apps-file`, `source: release`), which are changed only by a new release; those the platform declared here when it handed the workspace a connect request (`source: platform`), which are changed only by the platform; and those an admin registered here (`source: console`). An application the release names and the platform declared too is listed once, as the release\'s. Never a secret, nor its hash. An admin\'s, with `keys.admin`. 
      * The applications that may connect to the workspace
      */
     async listConnectAppsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ConnectAppList>> {
@@ -617,7 +617,7 @@ export class ConnectApi extends runtime.BaseAPI implements ConnectApiInterface {
     }
 
     /**
-     * Every application the workspace knows: those its release names (`--apps-file`, `source: release`), which are changed only by a new release, and those an admin registered here (`source: console`). Never a secret, nor its hash. An admin\'s, with `keys.admin`. 
+     * Every application the workspace knows: those its release names (`--apps-file`, `source: release`), which are changed only by a new release; those the platform declared here when it handed the workspace a connect request (`source: platform`), which are changed only by the platform; and those an admin registered here (`source: console`). An application the release names and the platform declared too is listed once, as the release\'s. Never a secret, nor its hash. An admin\'s, with `keys.admin`. 
      * The applications that may connect to the workspace
      */
     async listConnectApps(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ConnectAppList> {
@@ -726,7 +726,7 @@ export class ConnectApi extends runtime.BaseAPI implements ConnectApiInterface {
     }
 
     /**
-     * For a workspace no platform passes applications to — a self-hosted one — or one more beside them. The secret the application authenticates with at `POST /v1/connect/token` is made here and is in this answer and nowhere else, ever: only its SHA-256 is kept. An admin\'s, with `keys.admin`. An id already taken, by a release application or a registered one, is `409 conflict`. 
+     * For a workspace no platform passes applications to — a self-hosted one — or one more beside them. The secret the application authenticates with at `POST /v1/connect/token` is made here and is in this answer and nowhere else, ever: only its SHA-256 is kept. An admin\'s, with `keys.admin`. An id already taken, by a release application, one the platform declared or a registered one, is `409 conflict`. 
      * Register an application
      */
     async registerConnectAppRaw(requestParameters: RegisterConnectAppRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RegisteredConnectApp>> {
@@ -737,7 +737,7 @@ export class ConnectApi extends runtime.BaseAPI implements ConnectApiInterface {
     }
 
     /**
-     * For a workspace no platform passes applications to — a self-hosted one — or one more beside them. The secret the application authenticates with at `POST /v1/connect/token` is made here and is in this answer and nowhere else, ever: only its SHA-256 is kept. An admin\'s, with `keys.admin`. An id already taken, by a release application or a registered one, is `409 conflict`. 
+     * For a workspace no platform passes applications to — a self-hosted one — or one more beside them. The secret the application authenticates with at `POST /v1/connect/token` is made here and is in this answer and nowhere else, ever: only its SHA-256 is kept. An admin\'s, with `keys.admin`. An id already taken, by a release application, one the platform declared or a registered one, is `409 conflict`. 
      * Register an application
      */
     async registerConnectApp(requestParameters: RegisterConnectAppRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RegisteredConnectApp> {
@@ -789,8 +789,8 @@ export class ConnectApi extends runtime.BaseAPI implements ConnectApiInterface {
     }
 
     /**
-     * An application registered in the console goes, and every link made with it is revoked with it: their keys stop working at once. A release\'s application is the release\'s to remove: `409 managed`. An admin\'s, with `keys.admin`. 
-     * Remove a registered application, and its links
+     * The application goes, and every link made with it is revoked with it: their keys stop working at once. What its keys made is kept.  An admin, with `keys.admin`, removes one registered in the console. A release\'s application is the release\'s to remove, and one the platform declared the platform\'s: `409 managed`.  The platform, with a platform token holding `apps.write`, removes one it declared, and nothing else: one of the release, or one an admin registered, is `409 managed`. 
+     * Remove an application, and its links
      */
     async removeConnectAppRaw(requestParameters: RemoveConnectAppRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         const requestOptions = await this.removeConnectAppRequestOpts(requestParameters);
@@ -800,8 +800,8 @@ export class ConnectApi extends runtime.BaseAPI implements ConnectApiInterface {
     }
 
     /**
-     * An application registered in the console goes, and every link made with it is revoked with it: their keys stop working at once. A release\'s application is the release\'s to remove: `409 managed`. An admin\'s, with `keys.admin`. 
-     * Remove a registered application, and its links
+     * The application goes, and every link made with it is revoked with it: their keys stop working at once. What its keys made is kept.  An admin, with `keys.admin`, removes one registered in the console. A release\'s application is the release\'s to remove, and one the platform declared the platform\'s: `409 managed`.  The platform, with a platform token holding `apps.write`, removes one it declared, and nothing else: one of the release, or one an admin registered, is `409 managed`. 
+     * Remove an application, and its links
      */
     async removeConnectApp(requestParameters: RemoveConnectAppRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.removeConnectAppRaw(requestParameters, initOverrides);

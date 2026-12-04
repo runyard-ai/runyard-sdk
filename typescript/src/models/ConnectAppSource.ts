@@ -14,12 +14,13 @@
 
 
 /**
- * `release`: named by the release (`--apps-file`), and changed only by another; `console`: registered by an admin, here.
+ * `release`: named by the release (`--apps-file`), and changed only by another; `console`: registered by an admin, here; `platform`: declared by the platform (`PUT /v1/connect/apps/{appId}`), and changed or removed only by it.
  * @export
  */
 export const ConnectAppSource = {
     AppFromRelease: 'release',
     AppFromConsole: 'console',
+    AppFromPlatform: 'platform',
 } as const;
 export type ConnectAppSource = typeof ConnectAppSource[keyof typeof ConnectAppSource];
 
