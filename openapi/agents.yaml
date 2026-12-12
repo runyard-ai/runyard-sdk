@@ -5822,6 +5822,17 @@ components:
           pattern: "^[0-9]+(Mi|Gi)$"
           description: The session's disk, kept while it sleeps.
           example: 20Gi
+        gpus:
+          type: integer
+          minimum: 0
+          maximum: 8
+          description: |
+            How many of its runner's GPUs the session's machine is given, each
+            a whole NVIDIA GPU passed through to it, held for as long as it is
+            awake. Absent or `0` is none. A machine is placed only on a runner
+            with that many; with none free, its wake fails as any machine the
+            sandboxes server has no room for does.
+          example: 1
     SandboxUsage:
       type: object
       required: [memoryBytes, diskBytes, limits]

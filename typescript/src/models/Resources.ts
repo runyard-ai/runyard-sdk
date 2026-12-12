@@ -31,6 +31,15 @@ export interface Resources {
      * The session's disk, kept while it sleeps.
      */
     disk?: string;
+    /**
+     * How many of its runner's GPUs the session's machine is given, each
+     * a whole NVIDIA GPU passed through to it, held for as long as it is
+     * awake. Absent or `0` is none. A machine is placed only on a runner
+     * with that many; with none free, its wake fails as any machine the
+     * sandboxes server has no room for does.
+     * 
+     */
+    gpus?: number;
 }
 
 /**
@@ -53,6 +62,7 @@ export function ResourcesFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         'cpus': json['cpus'] == null ? undefined : json['cpus'],
         'memory': json['memory'] == null ? undefined : json['memory'],
         'disk': json['disk'] == null ? undefined : json['disk'],
+        'gpus': json['gpus'] == null ? undefined : json['gpus'],
     };
 }
 
@@ -70,6 +80,7 @@ export function ResourcesToJSONTyped(value?: Resources | null, ignoreDiscriminat
         'cpus': value['cpus'],
         'memory': value['memory'],
         'disk': value['disk'],
+        'gpus': value['gpus'],
     };
 }
 

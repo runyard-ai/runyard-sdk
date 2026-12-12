@@ -10,6 +10,7 @@ Name | Type
 `cpus` | number
 `memory` | string
 `disk` | string
+`gpus` | number
 
 ## Example
 
@@ -21,6 +22,7 @@ const example = {
   "cpus": 2,
   "memory": 4Gi,
   "disk": 20Gi,
+  "gpus": 1,
 } satisfies Resources
 
 console.log(example)

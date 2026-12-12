@@ -3033,7 +3033,14 @@ type Resources struct {
 	Cpus *int `json:"cpus,omitempty"`
 
 	// Disk The session's disk, kept while it sleeps.
-	Disk   *string `json:"disk,omitempty"`
+	Disk *string `json:"disk,omitempty"`
+
+	// Gpus How many of its runner's GPUs the session's machine is given, each
+	// a whole NVIDIA GPU passed through to it, held for as long as it is
+	// awake. Absent or `0` is none. A machine is placed only on a runner
+	// with that many; with none free, its wake fails as any machine the
+	// sandboxes server has no room for does.
+	Gpus   *int    `json:"gpus,omitempty"`
 	Memory *string `json:"memory,omitempty"`
 }
 
