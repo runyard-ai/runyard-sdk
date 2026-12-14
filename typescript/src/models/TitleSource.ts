@@ -15,14 +15,17 @@
 
 /**
  * Where the session's title came from: `default`, none was had;
- * `first_turn`, the first line of its first turn; `given`, a person
- * or a program gave it. Absent on a session made before it was kept.
+ * `first_turn`, the first line of its first turn; `summarized`, its
+ * harness summarized its first turn, in its sandbox and with its
+ * provider, as the turn began; `given`, a person or a program gave
+ * it. Absent on a session made before it was kept.
  * 
  * @export
  */
 export const TitleSource = {
     Default: 'default',
     FirstTurn: 'first_turn',
+    Summarized: 'summarized',
     Given: 'given',
 } as const;
 export type TitleSource = typeof TitleSource[keyof typeof TitleSource];

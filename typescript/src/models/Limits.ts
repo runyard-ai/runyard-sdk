@@ -52,7 +52,7 @@ export interface Limits {
      */
     maxDepth: number;
     /**
-     * 
+     * The largest file, in bytes, that may be uploaded, or written to or read from a session's disk, as the server's --max-file-size says.
      */
     maxFileBytes: number;
     /**

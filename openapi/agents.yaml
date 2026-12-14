@@ -4497,7 +4497,11 @@ components:
           type: integer
           description: How deep sessions may start sessions.
           example: 8
-        maxFileBytes: {type: integer, format: int64, example: 104857600}
+        maxFileBytes:
+          type: integer
+          format: int64
+          description: The largest file, in bytes, that may be uploaded, or written to or read from a session's disk, as the server's --max-file-size says.
+          example: 268435456
         uploadTtlSeconds:
           type: integer
           description: How long an upload no turn names is kept.
@@ -4864,9 +4868,11 @@ components:
       type: string
       description: |
         Where the session's title came from: `default`, none was had;
-        `first_turn`, the first line of its first turn; `given`, a person
-        or a program gave it. Absent on a session made before it was kept.
-      enum: [default, first_turn, given]
+        `first_turn`, the first line of its first turn; `summarized`, its
+        harness summarized its first turn, in its sandbox and with its
+        provider, as the turn began; `given`, a person or a program gave
+        it. Absent on a session made before it was kept.
+      enum: [default, first_turn, summarized, given]
     Identity:
       type: object
       required: [mode]

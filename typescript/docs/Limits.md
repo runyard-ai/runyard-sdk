@@ -28,7 +28,7 @@ const example = {
   "changesKept": 10000,
   "maxLineage": 200,
   "maxDepth": 8,
-  "maxFileBytes": 104857600,
+  "maxFileBytes": 268435456,
   "uploadTtlSeconds": 86400,
 } satisfies Limits
 

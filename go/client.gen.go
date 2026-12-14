@@ -556,9 +556,10 @@ const (
 
 // Defines values for TitleSource.
 const (
-	Default   TitleSource = "default"
-	FirstTurn TitleSource = "first_turn"
-	Given     TitleSource = "given"
+	Default    TitleSource = "default"
+	FirstTurn  TitleSource = "first_turn"
+	Given      TitleSource = "given"
+	Summarized TitleSource = "summarized"
 )
 
 // Defines values for ToolCallEventType.
@@ -2294,7 +2295,9 @@ type Limits struct {
 	EventsKept int64 `json:"eventsKept"`
 
 	// MaxDepth How deep sessions may start sessions.
-	MaxDepth     int   `json:"maxDepth"`
+	MaxDepth int `json:"maxDepth"`
+
+	// MaxFileBytes The largest file, in bytes, that may be uploaded, or written to or read from a session's disk, as the server's --max-file-size says.
 	MaxFileBytes int64 `json:"maxFileBytes"`
 	MaxLineage   int   `json:"maxLineage"`
 	MaxPageLimit int   `json:"maxPageLimit"`
@@ -3406,8 +3409,10 @@ type Session struct {
 	Title string       `json:"title"`
 
 	// TitleSource Where the session's title came from: `default`, none was had;
-	// `first_turn`, the first line of its first turn; `given`, a person
-	// or a program gave it. Absent on a session made before it was kept.
+	// `first_turn`, the first line of its first turn; `summarized`, its
+	// harness summarized its first turn, in its sandbox and with its
+	// provider, as the turn began; `given`, a person or a program gave
+	// it. Absent on a session made before it was kept.
 	TitleSource *TitleSource `json:"titleSource,omitempty"`
 
 	// Usage Summed over the session's turns — its sub-agents' included — but
@@ -4179,8 +4184,10 @@ type ThinkingEvent struct {
 type ThinkingEventType string
 
 // TitleSource Where the session's title came from: `default`, none was had;
-// `first_turn`, the first line of its first turn; `given`, a person
-// or a program gave it. Absent on a session made before it was kept.
+// `first_turn`, the first line of its first turn; `summarized`, its
+// harness summarized its first turn, in its sandbox and with its
+// provider, as the turn began; `given`, a person or a program gave
+// it. Absent on a session made before it was kept.
 type TitleSource string
 
 // ToolCallEvent A tool the session called, by the harness's own name for it, with
