@@ -13,6 +13,13 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
+import type { CostUsed } from './CostUsed.js';
+import {
+    CostUsedFromJSON,
+    CostUsedFromJSONTyped,
+    CostUsedToJSON,
+    CostUsedToJSONTyped,
+} from './CostUsed.js';
 import type { CostAmounts } from './CostAmounts.js';
 import {
     CostAmountsFromJSON,
@@ -22,7 +29,7 @@ import {
 } from './CostAmounts.js';
 
 /**
- * What was spent in one step of the window, from `at`.
+ * What was spent and used in one step of the window, from `at`.
  * @export
  * @interface CostBucket
  */
@@ -35,6 +42,10 @@ export interface CostBucket {
      * 
      */
     amounts: CostAmounts;
+    /**
+     * 
+     */
+    use: CostUsed;
 }
 
 /**
@@ -43,6 +54,7 @@ export interface CostBucket {
 export function instanceOfCostBucket(value: object): value is CostBucket {
     if (!('at' in value) || value['at'] === undefined) return false;
     if (!('amounts' in value) || value['amounts'] === undefined) return false;
+    if (!('use' in value) || value['use'] === undefined) return false;
     return true;
 }
 
@@ -58,6 +70,7 @@ export function CostBucketFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         
         'at': (json['at'] == null ? json['at'] : parseDateTime(json['at'])),
         'amounts': CostAmountsFromJSON(json['amounts']),
+        'use': CostUsedFromJSON(json['use']),
     };
 }
 
@@ -74,6 +87,7 @@ export function CostBucketToJSONTyped(value?: CostBucket | null, ignoreDiscrimin
         
         'at': value['at'] == null ? value['at'] : serializeDateTime(value['at']),
         'amounts': CostAmountsToJSON(value['amounts']),
+        'use': CostUsedToJSON(value['use']),
     };
 }
 

@@ -14,6 +14,7 @@ Name | Type
 `to` | Date
 `step` | string
 `total` | [CostAmounts](CostAmounts.md)
+`use` | [CostUsed](CostUsed.md)
 `running` | [CostAmounts](CostAmounts.md)
 `series` | [Array&lt;CostBucket&gt;](CostBucket.md)
 `resources` | [Array&lt;CostResource&gt;](CostResource.md)
@@ -32,6 +33,7 @@ const example = {
   "to": null,
   "step": null,
   "total": null,
+  "use": null,
   "running": null,
   "series": null,
   "resources": null,

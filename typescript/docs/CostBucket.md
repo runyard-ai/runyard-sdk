@@ -1,7 +1,7 @@
 
 # CostBucket
 
-What was spent in one step of the window, from `at`.
+What was spent and used in one step of the window, from `at`.
 
 ## Properties
 
@@ -9,6 +9,7 @@ Name | Type
 ------------ | -------------
 `at` | Date
 `amounts` | [CostAmounts](CostAmounts.md)
+`use` | [CostUsed](CostUsed.md)
 
 ## Example
 
@@ -19,6 +20,7 @@ import type { CostBucket } from '@runyard-ai/runyard-sdk'
 const example = {
   "at": null,
   "amounts": null,
+  "use": null,
 } satisfies CostBucket
 
 console.log(example)

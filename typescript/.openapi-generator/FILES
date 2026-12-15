@@ -53,6 +53,7 @@ docs/CostReport.md
 docs/CostResource.md
 docs/CostResourceSession.md
 docs/CostUse.md
+docs/CostUsed.md
 docs/CostWindow.md
 docs/CostsApi.md
 docs/Defaults.md
@@ -330,6 +331,7 @@ src/models/CostReport.ts
 src/models/CostResource.ts
 src/models/CostResourceSession.ts
 src/models/CostUse.ts
+src/models/CostUsed.ts
 src/models/CostWindow.ts
 src/models/Defaults.ts
 src/models/DeletedLater.ts

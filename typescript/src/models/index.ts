@@ -53,6 +53,7 @@ export * from './CostReport.js';
 export * from './CostResource.js';
 export * from './CostResourceSession.js';
 export * from './CostUse.js';
+export * from './CostUsed.js';
 export * from './CostWindow.js';
 export * from './Defaults.js';
 export * from './DeletedLater.js';

@@ -13,6 +13,13 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
+import type { CostUsed } from './CostUsed.js';
+import {
+    CostUsedFromJSON,
+    CostUsedFromJSONTyped,
+    CostUsedToJSON,
+    CostUsedToJSONTyped,
+} from './CostUsed.js';
 import type { CostWindow } from './CostWindow.js';
 import {
     CostWindowFromJSON,
@@ -84,6 +91,10 @@ export interface CostReport {
      */
     total: CostAmounts;
     /**
+     * What was used over the window, everything together.
+     */
+    use: CostUsed;
+    /**
      * What is held now costs an hour, at today's rates.
      */
     running: CostAmounts;
@@ -119,6 +130,7 @@ export function instanceOfCostReport(value: object): value is CostReport {
     if (!('to' in value) || value['to'] === undefined) return false;
     if (!('step' in value) || value['step'] === undefined) return false;
     if (!('total' in value) || value['total'] === undefined) return false;
+    if (!('use' in value) || value['use'] === undefined) return false;
     if (!('running' in value) || value['running'] === undefined) return false;
     if (!('series' in value) || value['series'] === undefined) return false;
     if (!('resources' in value) || value['resources'] === undefined) return false;
@@ -142,6 +154,7 @@ export function CostReportFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         'to': (json['to'] == null ? json['to'] : parseDateTime(json['to'])),
         'step': json['step'],
         'total': CostAmountsFromJSON(json['total']),
+        'use': CostUsedFromJSON(json['use']),
         'running': CostAmountsFromJSON(json['running']),
         'series': ((json['series'] as Array<any>).map(CostBucketFromJSON)),
         'resources': ((json['resources'] as Array<any>).map(CostResourceFromJSON)),
@@ -166,6 +179,7 @@ export function CostReportToJSONTyped(value?: CostReport | null, ignoreDiscrimin
         'to': value['to'] == null ? value['to'] : serializeDateTime(value['to']),
         'step': value['step'],
         'total': CostAmountsToJSON(value['total']),
+        'use': CostUsedToJSON(value['use']),
         'running': CostAmountsToJSON(value['running']),
         'series': ((value['series'] as Array<any>).map(CostBucketToJSON)),
         'resources': ((value['resources'] as Array<any>).map(CostResourceToJSON)),

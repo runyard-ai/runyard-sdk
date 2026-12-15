@@ -6656,11 +6656,34 @@ components:
         total: {type: number, format: double, description: The four together.}
     CostBucket:
       type: object
-      description: What was spent in one step of the window, from `at`.
-      required: [at, amounts]
+      description: What was spent and used in one step of the window, from `at`.
+      required: [at, amounts, use]
       properties:
         at: {type: string, format: date-time}
         amounts: {$ref: "#/components/schemas/CostAmounts"}
+        use: {$ref: "#/components/schemas/CostUsed"}
+    CostUsed:
+      type: object
+      description: >-
+        What everything together used: each quantity held, times the hours it was held, whatever it is priced at — metered when nothing is priced too.
+      required: [vcpuHours, memoryGiBHours, diskGiBHours, tunnelHours]
+      properties:
+        vcpuHours:
+          type: number
+          format: double
+          description: The vCPUs of running sandboxes, not paused ones, times the hours they ran.
+        memoryGiBHours:
+          type: number
+          format: double
+          description: The GiB of sandboxes' memory, paused ones too, times the hours it was held.
+        diskGiBHours:
+          type: number
+          format: double
+          description: The GiB of volumes, at the size they may grow to, and of images, times the hours they were kept.
+        tunnelHours:
+          type: number
+          format: double
+          description: The hours tunnels were served, each its own.
     CostKind:
       type: string
       enum: [sandbox, volume, image, tunnel]
@@ -6945,7 +6968,7 @@ components:
       type: object
       description: >-
         What the workspace's infrastructure was spent on over a window, step by step and thing by thing, and what it costs an hour now: its sandboxes server's sandboxes, volumes, images and tunnels, as runyard-sandboxes meters them, at the rates its configuration names.
-      required: [currency, rates, window, from, to, step, total, running, series, resources]
+      required: [currency, rates, window, from, to, step, total, use, running, series, resources]
       properties:
         currency: {type: string, example: USD}
         rates: {$ref: "#/components/schemas/CostRates"}
@@ -6959,6 +6982,9 @@ components:
         total:
           description: What was spent over the window.
           allOf: [{$ref: "#/components/schemas/CostAmounts"}]
+        use:
+          description: What was used over the window, everything together.
+          allOf: [{$ref: "#/components/schemas/CostUsed"}]
         running:
           description: What is held now costs an hour, at today's rates.
           allOf: [{$ref: "#/components/schemas/CostAmounts"}]

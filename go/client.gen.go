@@ -1523,11 +1523,14 @@ type CostAmounts struct {
 	Volumes float64 `json:"volumes"`
 }
 
-// CostBucket What was spent in one step of the window, from `at`.
+// CostBucket What was spent and used in one step of the window, from `at`.
 type CostBucket struct {
 	// Amounts An amount, in the report's currency, by what it was for.
 	Amounts CostAmounts `json:"amounts"`
 	At      time.Time   `json:"at"`
+
+	// Use What everything together used: each quantity held, times the hours it was held, whatever it is priced at — metered when nothing is priced too.
+	Use CostUsed `json:"use"`
 }
 
 // CostCharge What each part of a use cost, at the rates of the moment it was used.
@@ -1583,6 +1586,9 @@ type CostReport struct {
 
 	// Total What was spent over the window.
 	Total CostAmounts `json:"total"`
+
+	// Use What was used over the window, everything together.
+	Use CostUsed `json:"use"`
 
 	// Window How far back. `24h` is hour by hour; the others are day by day, each day in UTC.
 	Window CostWindow `json:"window"`
@@ -1649,6 +1655,21 @@ type CostUse struct {
 	Seconds     float64 `json:"seconds"`
 	TunnelHours float64 `json:"tunnelHours"`
 	VcpuHours   float64 `json:"vcpuHours"`
+}
+
+// CostUsed What everything together used: each quantity held, times the hours it was held, whatever it is priced at — metered when nothing is priced too.
+type CostUsed struct {
+	// DiskGiBHours The GiB of volumes, at the size they may grow to, and of images, times the hours they were kept.
+	DiskGiBHours float64 `json:"diskGiBHours"`
+
+	// MemoryGiBHours The GiB of sandboxes' memory, paused ones too, times the hours it was held.
+	MemoryGiBHours float64 `json:"memoryGiBHours"`
+
+	// TunnelHours The hours tunnels were served, each its own.
+	TunnelHours float64 `json:"tunnelHours"`
+
+	// VcpuHours The vCPUs of running sandboxes, not paused ones, times the hours they ran.
+	VcpuHours float64 `json:"vcpuHours"`
 }
 
 // CostWindow How far back. `24h` is hour by hour; the others are day by day, each day in UTC.
