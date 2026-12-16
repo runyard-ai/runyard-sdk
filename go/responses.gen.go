@@ -180,6 +180,9 @@ func (r *GetWorkspaceQuotaResponse) Raw() []byte { return r.Body }
 func (r *SearchSessionsResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.
+func (r *GetSecurityReportResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
 func (r *GetSelfResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.

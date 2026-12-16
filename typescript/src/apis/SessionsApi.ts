@@ -34,6 +34,11 @@ import {
     AvailableRunnersToJSON,
 } from '../models/AvailableRunners.js';
 import {
+    type CostWindow,
+    CostWindowFromJSON,
+    CostWindowToJSON,
+} from '../models/CostWindow.js';
+import {
     type DeletedLater,
     DeletedLaterFromJSON,
     DeletedLaterToJSON,
@@ -48,6 +53,11 @@ import {
     LineageFromJSON,
     LineageToJSON,
 } from '../models/Lineage.js';
+import {
+    type SecurityReport,
+    SecurityReportFromJSON,
+    SecurityReportToJSON,
+} from '../models/SecurityReport.js';
 import {
     type Session,
     SessionFromJSON,
@@ -171,6 +181,13 @@ export interface GetLineageRequest {
     sessionId: string;
 }
 
+export interface GetSecurityReportRequest {
+    /**
+     * How far back to go. `24h` when it is not said.
+     */
+    window?: CostWindow;
+}
+
 export interface GetSessionRequest {
     /**
      * 
@@ -209,6 +226,17 @@ export interface ListActivityRequest {
      * 
      */
     kind?: ListActivityKindEnum;
+    /**
+     * Only what did not go as asked: what a session's sandbox was
+     * refused, and every request of a session's that failed. Without
+     * `kind`, neither the programs run nor the platform's calls.
+     * 
+     */
+    incidents?: boolean;
+    /**
+     * Only what happened from then on.
+     */
+    since?: Date;
 }
 
 export interface ListSessionsRequest {
@@ -568,6 +596,30 @@ export interface SessionsApiInterface {
     getLineage(requestParameters: GetLineageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Lineage>;
 
     /**
+     * Creates request options for getSecurityReport without sending the request
+     * @param {CostWindow} [window] How far back to go. &#x60;24h&#x60; when it is not said.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    getSecurityReportRequestOpts(requestParameters: GetSecurityReportRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * The sessions\' activity (`GET /v1/activity`) read for what did not go as asked, over a window, step by step: how many requests their machines sent through brokers, how many of those failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok` — and how many times their sandboxes were refused something they tried to reach; and the most of each — the names and addresses most refused, the requests most failing, the sessions with the most of either. Neither the programs run nor the platform\'s calls count.  Only as far back as the activity is kept (`--activity-kept`, a week by default). A member reads their own sessions\'; an admin, everyone\'s. 
+     * @summary What went wrong in the sessions, over a window
+     * @param {CostWindow} [window] How far back to go. &#x60;24h&#x60; when it is not said.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    getSecurityReportRaw(requestParameters: GetSecurityReportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SecurityReport>>;
+
+    /**
+     * The sessions\' activity (`GET /v1/activity`) read for what did not go as asked, over a window, step by step: how many requests their machines sent through brokers, how many of those failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok` — and how many times their sandboxes were refused something they tried to reach; and the most of each — the names and addresses most refused, the requests most failing, the sessions with the most of either. Neither the programs run nor the platform\'s calls count.  Only as far back as the activity is kept (`--activity-kept`, a week by default). A member reads their own sessions\'; an admin, everyone\'s. 
+     * What went wrong in the sessions, over a window
+     */
+    getSecurityReport(requestParameters: GetSecurityReportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SecurityReport>;
+
+    /**
      * Creates request options for getSession without sending the request
      * @param {string} sessionId 
      * @throws {RequiredError}
@@ -620,20 +672,24 @@ export interface SessionsApiInterface {
      * @param {string} [cursor] From a previous page\&#39;s &#x60;nextCursor&#x60;. Opaque; one made up is &#x60;400&#x60;.
      * @param {string} [session] One session\&#39;s.
      * @param {string} [broker] One broker\&#39;s, by its name in the machine (&#x60;mcp-github&#x60;, &#x60;my-git&#x60;, &#x60;egress&#x60;).
-     * @param {'mcp' | 'egress' | 'tunnels' | 'sessions' | 'images' | 'gateway' | 'one_off' | 'api' | 'exec'} [kind] One kind\&#39;s. Without it, every kind but &#x60;exec&#x60;: the programs a machine ran are many more than what went through its brokers, and would bury them. 
+     * @param {'mcp' | 'egress' | 'tunnels' | 'sessions' | 'images' | 'gateway' | 'one_off' | 'api' | 'exec' | 'refused'} [kind] One kind\&#39;s. Without it, every kind but &#x60;exec&#x60;: the programs a machine ran are many more than what went through its brokers, and would bury them. 
+     * @param {boolean} [incidents] Only what did not go as asked: what a session\&#39;s sandbox was refused, and every request of a session\&#39;s that failed. Without &#x60;kind&#x60;, neither the programs run nor the platform\&#39;s calls. 
+     * @param {Date} [since] Only what happened from then on.
      * @throws {RequiredError}
      * @memberof SessionsApiInterface
      */
     listActivityRequestOpts(requestParameters: ListActivityRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
+     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
      * @summary What sessions did through their brokers, newest first
      * @param {number} [limit] At most this many; the default and ceiling are in &#x60;GET /v1/info&#x60;.
      * @param {string} [cursor] From a previous page\&#39;s &#x60;nextCursor&#x60;. Opaque; one made up is &#x60;400&#x60;.
      * @param {string} [session] One session\&#39;s.
      * @param {string} [broker] One broker\&#39;s, by its name in the machine (&#x60;mcp-github&#x60;, &#x60;my-git&#x60;, &#x60;egress&#x60;).
-     * @param {'mcp' | 'egress' | 'tunnels' | 'sessions' | 'images' | 'gateway' | 'one_off' | 'api' | 'exec'} [kind] One kind\&#39;s. Without it, every kind but &#x60;exec&#x60;: the programs a machine ran are many more than what went through its brokers, and would bury them. 
+     * @param {'mcp' | 'egress' | 'tunnels' | 'sessions' | 'images' | 'gateway' | 'one_off' | 'api' | 'exec' | 'refused'} [kind] One kind\&#39;s. Without it, every kind but &#x60;exec&#x60;: the programs a machine ran are many more than what went through its brokers, and would bury them. 
+     * @param {boolean} [incidents] Only what did not go as asked: what a session\&#39;s sandbox was refused, and every request of a session\&#39;s that failed. Without &#x60;kind&#x60;, neither the programs run nor the platform\&#39;s calls. 
+     * @param {Date} [since] Only what happened from then on.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof SessionsApiInterface
@@ -641,7 +697,7 @@ export interface SessionsApiInterface {
     listActivityRaw(requestParameters: ListActivityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ActivityPage>>;
 
     /**
-     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
+     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
      * What sessions did through their brokers, newest first
      */
     listActivity(requestParameters: ListActivityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ActivityPage>;
@@ -1482,6 +1538,65 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
     }
 
     /**
+     * Creates request options for getSecurityReport without sending the request
+     */
+    async getSecurityReportRequestOpts(requestParameters: GetSecurityReportRequest): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        if (requestParameters['window'] != null) {
+            queryParameters['window'] = requestParameters['window'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/security`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * The sessions\' activity (`GET /v1/activity`) read for what did not go as asked, over a window, step by step: how many requests their machines sent through brokers, how many of those failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok` — and how many times their sandboxes were refused something they tried to reach; and the most of each — the names and addresses most refused, the requests most failing, the sessions with the most of either. Neither the programs run nor the platform\'s calls count.  Only as far back as the activity is kept (`--activity-kept`, a week by default). A member reads their own sessions\'; an admin, everyone\'s. 
+     * What went wrong in the sessions, over a window
+     */
+    async getSecurityReportRaw(requestParameters: GetSecurityReportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SecurityReport>> {
+        const requestOptions = await this.getSecurityReportRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SecurityReportFromJSON(jsonValue));
+    }
+
+    /**
+     * The sessions\' activity (`GET /v1/activity`) read for what did not go as asked, over a window, step by step: how many requests their machines sent through brokers, how many of those failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok` — and how many times their sandboxes were refused something they tried to reach; and the most of each — the names and addresses most refused, the requests most failing, the sessions with the most of either. Neither the programs run nor the platform\'s calls count.  Only as far back as the activity is kept (`--activity-kept`, a week by default). A member reads their own sessions\'; an admin, everyone\'s. 
+     * What went wrong in the sessions, over a window
+     */
+    async getSecurityReport(requestParameters: GetSecurityReportRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SecurityReport> {
+        const response = await this.getSecurityReportRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for getSession without sending the request
      */
     async getSessionRequestOpts(requestParameters: GetSessionRequest): Promise<runtime.RequestOpts> {
@@ -1631,6 +1746,14 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
             queryParameters['kind'] = requestParameters['kind'];
         }
 
+        if (requestParameters['incidents'] != null) {
+            queryParameters['incidents'] = requestParameters['incidents'];
+        }
+
+        if (requestParameters['since'] != null) {
+            queryParameters['since'] = runtime.serializeDateTime(requestParameters['since'] as any);
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (this.configuration && this.configuration.accessToken) {
@@ -1661,7 +1784,7 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
     }
 
     /**
-     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
+     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
      * What sessions did through their brokers, newest first
      */
     async listActivityRaw(requestParameters: ListActivityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ActivityPage>> {
@@ -1672,7 +1795,7 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
     }
 
     /**
-     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
+     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
      * What sessions did through their brokers, newest first
      */
     async listActivity(requestParameters: ListActivityRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ActivityPage> {
@@ -2278,6 +2401,7 @@ export const ListActivityKindEnum = {
     OneOff: 'one_off',
     Api: 'api',
     Exec: 'exec',
+    Refused: 'refused',
 } as const;
 export type ListActivityKindEnum = typeof ListActivityKindEnum[keyof typeof ListActivityKindEnum];
 /**

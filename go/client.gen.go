@@ -41,6 +41,7 @@ const (
 	ActivityKindGateway  ActivityKind = "gateway"
 	ActivityKindImages   ActivityKind = "images"
 	ActivityKindMcp      ActivityKind = "mcp"
+	ActivityKindRefused  ActivityKind = "refused"
 	ActivityKindSessions ActivityKind = "sessions"
 	ActivityKindTunnels  ActivityKind = "tunnels"
 )
@@ -67,6 +68,7 @@ const (
 	ActivitySummaryKindGateway  ActivitySummaryKind = "gateway"
 	ActivitySummaryKindImages   ActivitySummaryKind = "images"
 	ActivitySummaryKindMcp      ActivitySummaryKind = "mcp"
+	ActivitySummaryKindRefused  ActivitySummaryKind = "refused"
 	ActivitySummaryKindSessions ActivitySummaryKind = "sessions"
 	ActivitySummaryKindTunnels  ActivitySummaryKind = "tunnels"
 )
@@ -421,6 +423,12 @@ const (
 	OpenaiCompatible ProviderType = "openai_compatible"
 )
 
+// Defines values for RefusedTargetKind.
+const (
+	Connect RefusedTargetKind = "connect"
+	Dns     RefusedTargetKind = "dns"
+)
+
 // Defines values for RewoundEventType.
 const (
 	Rewound RewoundEventType = "rewound"
@@ -458,6 +466,12 @@ const (
 	TriggersWrite  Scope = "triggers.write"
 	UsageRead      Scope = "usage.read"
 	UsersAdmin     Scope = "users.admin"
+)
+
+// Defines values for SecurityReportStep.
+const (
+	SecurityStepDay  SecurityReportStep = "day"
+	SecurityStepHour SecurityReportStep = "hour"
 )
 
 // Defines values for SessionCostReportStep.
@@ -728,9 +742,19 @@ type Activity struct {
 	// It is what that kernel said: one changed by whoever is root in the
 	// machine can say anything.
 	Exec *ActivityExec `json:"exec,omitempty"`
-	Id   string        `json:"id"`
+
+	// Hits A `refused` entry's: how many times it was refused since the
+	// sandbox's report was last read. Absent for every other entry,
+	// which is one request.
+	Hits *int64 `json:"hits,omitempty"`
+	Id   string `json:"id"`
 
 	// Kind What the broker is, which says how its requests are read.
+	// `refused` is something the session's sandbox tried to reach and
+	// was refused, through no broker: its `action` is `resolve` for a
+	// name no egress rule allows, `connect` and the protocol for an
+	// address that is not open, its `target` the name or the address,
+	// its `error` why, and `hits` how many times.
 	// `gateway` is the sandboxes daemon's record of the request,
 	// through whatever broker: its `action` is what the broker said it
 	// was (`Runyard-Activity`), or the method, path and status.
@@ -775,6 +799,11 @@ type Activity struct {
 type ActivityActor string
 
 // ActivityKind What the broker is, which says how its requests are read.
+// `refused` is something the session's sandbox tried to reach and
+// was refused, through no broker: its `action` is `resolve` for a
+// name no egress rule allows, `connect` and the protocol for an
+// address that is not open, its `target` the name or the address,
+// its `error` why, and `hits` how many times.
 // `gateway` is the sandboxes daemon's record of the request,
 // through whatever broker: its `action` is what the broker said it
 // was (`Runyard-Activity`), or the method, path and status.
@@ -901,9 +930,19 @@ type ActivitySummary struct {
 
 	// Error What went wrong, when something did — the answer's words, or the tool's, or the gateway's.
 	Error *string `json:"error,omitempty"`
-	Id    string  `json:"id"`
+
+	// Hits A `refused` entry's: how many times it was refused since the
+	// sandbox's report was last read. Absent for every other entry,
+	// which is one request.
+	Hits *int64 `json:"hits,omitempty"`
+	Id   string `json:"id"`
 
 	// Kind What the broker is, which says how its requests are read.
+	// `refused` is something the session's sandbox tried to reach and
+	// was refused, through no broker: its `action` is `resolve` for a
+	// name no egress rule allows, `connect` and the protocol for an
+	// address that is not open, its `target` the name or the address,
+	// its `error` why, and `hits` how many times.
 	// `gateway` is the sandboxes daemon's record of the request,
 	// through whatever broker: its `action` is what the broker said it
 	// was (`Runyard-Activity`), or the method, path and status.
@@ -942,6 +981,11 @@ type ActivitySummary struct {
 type ActivitySummaryActor string
 
 // ActivitySummaryKind What the broker is, which says how its requests are read.
+// `refused` is something the session's sandbox tried to reach and
+// was refused, through no broker: its `action` is `resolve` for a
+// name no egress rule allows, `connect` and the protocol for an
+// address that is not open, its `target` the name or the address,
+// its `error` why, and `hits` how many times.
 // `gateway` is the sandboxes daemon's record of the request,
 // through whatever broker: its `action` is what the broker said it
 // was (`Runyard-Activity`), or the method, path and status.
@@ -1818,6 +1862,30 @@ type Event struct {
 // caught up.
 type EventsLine struct {
 	union json.RawMessage
+}
+
+// FailingCalls The failed requests of one kind, through one broker, to one target, and the last of them.
+type FailingCalls struct {
+	// Action What the last was.
+	Action string `json:"action"`
+	Broker string `json:"broker"`
+
+	// Error What went wrong the last time.
+	Error  *string             `json:"error,omitempty"`
+	Failed int64               `json:"failed"`
+	Kind   ActivitySummaryKind `json:"kind"`
+	LastAt time.Time           `json:"lastAt"`
+
+	// LastId The last's entry (`GET /v1/activity/{activityId}`).
+	LastId string `json:"lastId"`
+
+	// Outcome How the last ended, for a gateway entry.
+	Outcome  *ActivitySummaryOutcome `json:"outcome,omitempty"`
+	Sessions int64                   `json:"sessions"`
+
+	// Status The last's answer's HTTP status; 0 when there was none.
+	Status int    `json:"status"`
+	Target string `json:"target"`
 }
 
 // FileEntry defines model for FileEntry.
@@ -3028,6 +3096,26 @@ type QuotaAmounts struct {
 	MemoryBytes *int64 `json:"memoryBytes,omitempty"`
 }
 
+// RefusedTarget A name or an address sandboxes tried to reach and were refused.
+type RefusedTarget struct {
+	// Hits How many times.
+	Hits int64 `json:"hits"`
+
+	// Kind `dns`, a name no egress rule allows; `connect`, an address that is not open.
+	Kind   RefusedTargetKind `json:"kind"`
+	LastAt time.Time         `json:"lastAt"`
+
+	// Reason Why a name was refused, the last time.
+	Reason *string `json:"reason,omitempty"`
+
+	// Sessions By how many sessions.
+	Sessions int64  `json:"sessions"`
+	Target   string `json:"target"`
+}
+
+// RefusedTargetKind `dns`, a name no egress rule allows; `connect`, an address that is not open.
+type RefusedTargetKind string
+
 // RegisteredConnectApp defines model for RegisteredConnectApp.
 type RegisteredConnectApp struct {
 	// CreatedAt When it was registered, or the platform first declared it; a release's has none.
@@ -3285,6 +3373,65 @@ type Schedule struct {
 // `apps.write` is the platform's alone: no person, key or
 // application holds it.
 type Scope string
+
+// SecurityReport What went wrong in the sessions over a window (`GET /v1/security`).
+type SecurityReport struct {
+	// Failing The requests that failed, by kind, broker and target, the most failed first.
+	Failing []FailingCalls `json:"failing"`
+
+	// Refused What sandboxes were refused, the most refused first.
+	Refused []RefusedTarget `json:"refused"`
+
+	// Series The window step by step, the oldest first, each step there whether anything happened in it or not.
+	Series []SecurityStep `json:"series"`
+
+	// Sessions The sessions with failed requests or refusals, the most first.
+	Sessions []SessionIncidents `json:"sessions"`
+
+	// Since Where the window starts.
+	Since time.Time `json:"since"`
+
+	// Step How long each of `series` is.
+	Step   SecurityReportStep `json:"step"`
+	Totals SecurityTally      `json:"totals"`
+
+	// Window How far back. `24h` is hour by hour; the others are day by day, each day in UTC.
+	Window CostWindow `json:"window"`
+}
+
+// SecurityReportStep How long each of `series` is.
+type SecurityReportStep string
+
+// SecurityStep defines model for SecurityStep.
+type SecurityStep struct {
+	// Failed Those of them that failed.
+	Failed int64 `json:"failed"`
+
+	// Refused Times sessions' sandboxes were refused something they tried to reach.
+	Refused int64 `json:"refused"`
+
+	// Requests Requests sessions' machines sent through brokers.
+	Requests int64 `json:"requests"`
+
+	// Sessions Sessions with a failed request or a refusal.
+	Sessions int64     `json:"sessions"`
+	Start    time.Time `json:"start"`
+}
+
+// SecurityTally defines model for SecurityTally.
+type SecurityTally struct {
+	// Failed Those of them that failed.
+	Failed int64 `json:"failed"`
+
+	// Refused Times sessions' sandboxes were refused something they tried to reach.
+	Refused int64 `json:"refused"`
+
+	// Requests Requests sessions' machines sent through brokers.
+	Requests int64 `json:"requests"`
+
+	// Sessions Sessions with a failed request or a refusal.
+	Sessions int64 `json:"sessions"`
+}
 
 // SelfDirectory What the platform last said the caller's person may reach, as its `GET /api/me` lists it.
 type SelfDirectory struct {
@@ -3568,6 +3715,25 @@ type SessionHarness struct {
 
 	// Started The session is up — at the start, and again each time it is restarted or woken.
 	Started *SessionStartedEvent `json:"started,omitempty"`
+}
+
+// SessionIncidents defines model for SessionIncidents.
+type SessionIncidents struct {
+	Failed int64     `json:"failed"`
+	LastAt time.Time `json:"lastAt"`
+
+	// Owner Whose a thing is: a person, by address, or an application, as
+	// `app:<id>` — one of the workspace's connect applications
+	// (`/v1/connect/apps`). An application holds the scopes its
+	// registration grants over what is its own, as a member holds theirs.
+	Owner   *Owner `json:"owner,omitempty"`
+	Refused int64  `json:"refused"`
+
+	// SessionId Chosen by the caller, opaque to the server. A UUID unless the caller has a better one.
+	SessionId Id `json:"sessionId"`
+
+	// Title The session's title; absent once it is deleted.
+	Title *string `json:"title,omitempty"`
 }
 
 // SessionLineage defines model for SessionLineage.
@@ -4864,6 +5030,14 @@ type ListActivityParams struct {
 	// machine ran are many more than what went through its brokers,
 	// and would bury them.
 	Kind *ActivitySummaryKind `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// Incidents Only what did not go as asked: what a session's sandbox was
+	// refused, and every request of a session's that failed. Without
+	// `kind`, neither the programs run nor the platform's calls.
+	Incidents *bool `form:"incidents,omitempty" json:"incidents,omitempty"`
+
+	// Since Only what happened from then on.
+	Since *time.Time `form:"since,omitempty" json:"since,omitempty"`
 }
 
 // ListBrokersParams defines parameters for ListBrokers.
@@ -4960,6 +5134,12 @@ type SearchSessionsParams struct {
 
 	// Archived Archived sessions only, or none of them (the default).
 	Archived *bool `form:"archived,omitempty" json:"archived,omitempty"`
+}
+
+// GetSecurityReportParams defines parameters for GetSecurityReport.
+type GetSecurityReportParams struct {
+	// Window How far back to go. `24h` when it is not said.
+	Window *CostWindow `form:"window,omitempty" json:"window,omitempty"`
 }
 
 // GetSelfPictureParams defines parameters for GetSelfPicture.
@@ -6266,6 +6446,9 @@ type ClientInterface interface {
 	// SearchSessions request
 	SearchSessions(ctx context.Context, params *SearchSessionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetSecurityReport request
+	GetSecurityReport(ctx context.Context, params *GetSecurityReportParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetSelf request
 	GetSelf(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -7464,6 +7647,18 @@ func (c *Client) SearchSessions(ctx context.Context, params *SearchSessionsParam
 	return c.Client.Do(req)
 }
 
+func (c *Client) GetSecurityReport(ctx context.Context, params *GetSecurityReportParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSecurityReportRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) GetSelf(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetSelfRequest(c.Server)
 	if err != nil {
@@ -8648,6 +8843,38 @@ func NewListActivityRequest(server string, params *ListActivityParams) (*http.Re
 		if params.Kind != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "kind", runtime.ParamLocationQuery, *params.Kind); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Incidents != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "incidents", runtime.ParamLocationQuery, *params.Incidents); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Since != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "since", runtime.ParamLocationQuery, *params.Since); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -11075,6 +11302,55 @@ func NewSearchSessionsRequest(server string, params *SearchSessionsParams) (*htt
 		if params.Archived != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "archived", runtime.ParamLocationQuery, *params.Archived); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetSecurityReportRequest generates requests for GetSecurityReport
+func NewGetSecurityReportRequest(server string, params *GetSecurityReportParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/security")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Window != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "window", runtime.ParamLocationQuery, *params.Window); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -14760,6 +15036,9 @@ type ClientWithResponsesInterface interface {
 	// SearchSessionsWithResponse request
 	SearchSessionsWithResponse(ctx context.Context, params *SearchSessionsParams, reqEditors ...RequestEditorFn) (*SearchSessionsResponse, error)
 
+	// GetSecurityReportWithResponse request
+	GetSecurityReportWithResponse(ctx context.Context, params *GetSecurityReportParams, reqEditors ...RequestEditorFn) (*GetSecurityReportResponse, error)
+
 	// GetSelfWithResponse request
 	GetSelfWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSelfResponse, error)
 
@@ -16505,6 +16784,32 @@ func (r SearchSessionsResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r SearchSessionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetSecurityReportResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SecurityReport
+	JSON400      *BadRequest
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSecurityReportResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSecurityReportResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -19053,6 +19358,15 @@ func (c *ClientWithResponses) SearchSessionsWithResponse(ctx context.Context, pa
 		return nil, err
 	}
 	return ParseSearchSessionsResponse(rsp)
+}
+
+// GetSecurityReportWithResponse request returning *GetSecurityReportResponse
+func (c *ClientWithResponses) GetSecurityReportWithResponse(ctx context.Context, params *GetSecurityReportParams, reqEditors ...RequestEditorFn) (*GetSecurityReportResponse, error) {
+	rsp, err := c.GetSecurityReport(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSecurityReportResponse(rsp)
 }
 
 // GetSelfWithResponse request returning *GetSelfResponse
@@ -22736,6 +23050,60 @@ func ParseSearchSessionsResponse(rsp *http.Response) (*SearchSessionsResponse, e
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetSecurityReportResponse parses an HTTP response from a GetSecurityReportWithResponse call
+func ParseGetSecurityReportResponse(rsp *http.Response) (*GetSecurityReportResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSecurityReportResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SecurityReport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 

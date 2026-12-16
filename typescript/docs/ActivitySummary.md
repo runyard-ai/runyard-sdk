@@ -22,6 +22,7 @@ Name | Type
 `outcome` | string
 `bytesIn` | number
 `bytesOut` | number
+`hits` | number
 
 ## Example
 
@@ -45,6 +46,7 @@ const example = {
   "outcome": null,
   "bytesIn": null,
   "bytesOut": null,
+  "hits": null,
 } satisfies ActivitySummary
 
 console.log(example)

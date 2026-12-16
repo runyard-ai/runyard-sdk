@@ -66,6 +66,11 @@ export interface Activity {
     actor?: ActivityActorEnum;
     /**
      * What the broker is, which says how its requests are read.
+     * `refused` is something the session's sandbox tried to reach and
+     * was refused, through no broker: its `action` is `resolve` for a
+     * name no egress rule allows, `connect` and the protocol for an
+     * address that is not open, its `target` the name or the address,
+     * its `error` why, and `hits` how many times.
      * `gateway` is the sandboxes daemon's record of the request,
      * through whatever broker: its `action` is what the broker said it
      * was (`Runyard-Activity`), or the method, path and status.
@@ -115,6 +120,13 @@ export interface Activity {
      */
     bytesOut?: number;
     /**
+     * A `refused` entry's: how many times it was refused since the
+     * sandbox's report was last read. Absent for every other entry,
+     * which is one request.
+     * 
+     */
+    hits?: number;
+    /**
      * 
      */
     request: ActivityMessage;
@@ -157,6 +169,7 @@ export const ActivityKindEnum = {
     Gateway: 'gateway',
     Api: 'api',
     Exec: 'exec',
+    Refused: 'refused',
 } as const;
 export type ActivityKindEnum = typeof ActivityKindEnum[keyof typeof ActivityKindEnum];
 
@@ -215,6 +228,7 @@ export function ActivityFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
         'outcome': json['outcome'] == null ? undefined : json['outcome'],
         'bytesIn': json['bytesIn'] == null ? undefined : json['bytesIn'],
         'bytesOut': json['bytesOut'] == null ? undefined : json['bytesOut'],
+        'hits': json['hits'] == null ? undefined : json['hits'],
         'request': ActivityMessageFromJSON(json['request']),
         'response': ActivityMessageFromJSON(json['response']),
         'bodiesOnRunner': json['bodiesOnRunner'] == null ? undefined : json['bodiesOnRunner'],
@@ -248,6 +262,7 @@ export function ActivityToJSONTyped(value?: Activity | null, ignoreDiscriminator
         'outcome': value['outcome'],
         'bytesIn': value['bytesIn'],
         'bytesOut': value['bytesOut'],
+        'hits': value['hits'],
         'request': ActivityMessageToJSON(value['request']),
         'response': ActivityMessageToJSON(value['response']),
         'bodiesOnRunner': value['bodiesOnRunner'],

@@ -53,6 +53,11 @@ export interface ActivitySummary {
     actor?: ActivitySummaryActorEnum;
     /**
      * What the broker is, which says how its requests are read.
+     * `refused` is something the session's sandbox tried to reach and
+     * was refused, through no broker: its `action` is `resolve` for a
+     * name no egress rule allows, `connect` and the protocol for an
+     * address that is not open, its `target` the name or the address,
+     * its `error` why, and `hits` how many times.
      * `gateway` is the sandboxes daemon's record of the request,
      * through whatever broker: its `action` is what the broker said it
      * was (`Runyard-Activity`), or the method, path and status.
@@ -101,6 +106,13 @@ export interface ActivitySummary {
      * A gateway entry's bytes to the machine.
      */
     bytesOut?: number;
+    /**
+     * A `refused` entry's: how many times it was refused since the
+     * sandbox's report was last read. Absent for every other entry,
+     * which is one request.
+     * 
+     */
+    hits?: number;
 }
 
 
@@ -124,6 +136,7 @@ export const ActivitySummaryKindEnum = {
     Gateway: 'gateway',
     Api: 'api',
     Exec: 'exec',
+    Refused: 'refused',
 } as const;
 export type ActivitySummaryKindEnum = typeof ActivitySummaryKindEnum[keyof typeof ActivitySummaryKindEnum];
 
@@ -180,6 +193,7 @@ export function ActivitySummaryFromJSONTyped(json: any, ignoreDiscriminator: boo
         'outcome': json['outcome'] == null ? undefined : json['outcome'],
         'bytesIn': json['bytesIn'] == null ? undefined : json['bytesIn'],
         'bytesOut': json['bytesOut'] == null ? undefined : json['bytesOut'],
+        'hits': json['hits'] == null ? undefined : json['hits'],
     };
 }
 
@@ -209,6 +223,7 @@ export function ActivitySummaryToJSONTyped(value?: ActivitySummary | null, ignor
         'outcome': value['outcome'],
         'bytesIn': value['bytesIn'],
         'bytesOut': value['bytesOut'],
+        'hits': value['hits'],
     };
 }
 

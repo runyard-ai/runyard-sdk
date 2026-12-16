@@ -13,6 +13,7 @@ All URIs are relative to *http://127.0.0.1:8140*
 | [**getActivityBody**](SessionsApi.md#getactivitybody) | **GET** /v1/activity/{activityId}/body | An entry\&#39;s bodies, fetched from the runner that keeps them |
 | [**getAvailableRunners**](SessionsApi.md#getavailablerunners) | **GET** /v1/available-runners | Whether a new session\&#39;s sandbox has somewhere to run |
 | [**getLineage**](SessionsApi.md#getlineage) | **GET** /v1/sessions/{sessionId}/lineage | The tree this session belongs to |
+| [**getSecurityReport**](SessionsApi.md#getsecurityreport) | **GET** /v1/security | What went wrong in the sessions, over a window |
 | [**getSession**](SessionsApi.md#getsession) | **GET** /v1/sessions/{sessionId} | A session |
 | [**getSessionShares**](SessionsApi.md#getsessionshares) | **GET** /v1/sessions/{sessionId}/shares | Whom the session is shared with |
 | [**listActivity**](SessionsApi.md#listactivity) | **GET** /v1/activity | What sessions did through their brokers, newest first |
@@ -749,6 +750,85 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## getSecurityReport
+
+> SecurityReport getSecurityReport(window)
+
+What went wrong in the sessions, over a window
+
+The sessions\&#39; activity (&#x60;GET /v1/activity&#x60;) read for what did not go as asked, over a window, step by step: how many requests their machines sent through brokers, how many of those failed — answered &#x60;4xx&#x60; or &#x60;5xx&#x60;, with an error, or ended by the gateway any way but &#x60;ok&#x60; — and how many times their sandboxes were refused something they tried to reach; and the most of each — the names and addresses most refused, the requests most failing, the sessions with the most of either. Neither the programs run nor the platform\&#39;s calls count.  Only as far back as the activity is kept (&#x60;--activity-kept&#x60;, a week by default). A member reads their own sessions\&#39;; an admin, everyone\&#39;s. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { GetSecurityReportRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // CostWindow | How far back to go. `24h` when it is not said. (optional)
+    window: ...,
+  } satisfies GetSecurityReportRequest;
+
+  try {
+    const data = await api.getSecurityReport(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **window** | `CostWindow` | How far back to go. &#x60;24h&#x60; when it is not said. | [Optional] [Defaults to `undefined`] [Enum: 24h, 7d, 30d, 90d] |
+
+### Return type
+
+[**SecurityReport**](SecurityReport.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | What went wrong over the window. |  -  |
+| **400** | The request is not one this contract describes, or not one that makes sense. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## getSession
 
 > Session getSession(sessionId)
@@ -905,11 +985,11 @@ example().catch(console.error);
 
 ## listActivity
 
-> ActivityPage listActivity(limit, cursor, session, broker, kind)
+> ActivityPage listActivity(limit, cursor, session, broker, kind, incidents, since)
 
 What sessions did through their brokers, newest first
 
-Every request a session\&#39;s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\&#39;s tool called, a &#x60;git push&#x60; and the refs it moved, a request through an http broker, a host opened through &#x60;egress&#x60;, a tunnel, a session or an image asked for. Kept a while (&#x60;--activity-kept&#x60;, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\&#39;s feed, which this server reads — that record is the entry, through any broker: this server\&#39;s own, a shared one the daemon dials, one a person\&#39;s own program serves (&#x60;kind: gateway&#x60;, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The &#x60;llm&#x60; broker\&#39;s calls are here as any broker\&#39;s: each a call its harness made to the model from the session\&#39;s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\&#39;s API with a platform token: &#x60;kind: api&#x60;, &#x60;actor: platform&#x60;, no session\&#39;s and nobody\&#39;s — an admin\&#39;s to read.  And every program a session\&#39;s machine ran, as its kernel recorded it before it ran (&#x60;kind: exec&#x60;): through no broker, and many for each command a harness runs, so listed only when asked for, with &#x60;kind&#x3D;exec&#x60;.  A summary of each, the newest first; &#x60;GET /v1/activity/{activityId}&#x60; is one whole. A member reads their own sessions\&#39;; an admin, everyone\&#39;s. 
+Every request a session\&#39;s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\&#39;s tool called, a &#x60;git push&#x60; and the refs it moved, a request through an http broker, a host opened through &#x60;egress&#x60;, a tunnel, a session or an image asked for. Kept a while (&#x60;--activity-kept&#x60;, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\&#39;s feed, which this server reads — that record is the entry, through any broker: this server\&#39;s own, a shared one the daemon dials, one a person\&#39;s own program serves (&#x60;kind: gateway&#x60;, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The &#x60;llm&#x60; broker\&#39;s calls are here as any broker\&#39;s: each a call its harness made to the model from the session\&#39;s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\&#39;s API with a platform token: &#x60;kind: api&#x60;, &#x60;actor: platform&#x60;, no session\&#39;s and nobody\&#39;s — an admin\&#39;s to read.  And every program a session\&#39;s machine ran, as its kernel recorded it before it ran (&#x60;kind: exec&#x60;): through no broker, and many for each command a harness runs, so listed only when asked for, with &#x60;kind&#x3D;exec&#x60;.  And what a session\&#39;s sandbox tried to reach and was refused (&#x60;kind: refused&#x60;): a name no egress rule allows (&#x60;action: resolve&#x60;, &#x60;target&#x60; the name, &#x60;error&#x60; why), or an address that is not open (&#x60;action: connect tcp&#x60;, &#x60;target&#x60; its address and port). Read from each running sandbox\&#39;s report every half a minute, so one entry stands for every time it was refused since it was last read (&#x60;hits&#x60;); what a sandbox is refused just before it sleeps may not be read.  With &#x60;incidents&#x3D;true&#x60;, only what did not go as asked: what was refused, and every request that failed — answered &#x60;4xx&#x60; or &#x60;5xx&#x60;, with an error, or ended by the gateway any way but &#x60;ok&#x60;.  A summary of each, the newest first; &#x60;GET /v1/activity/{activityId}&#x60; is one whole. A member reads their own sessions\&#39;; an admin, everyone\&#39;s. 
 
 ### Example
 
@@ -941,8 +1021,12 @@ async function example() {
     session: session_example,
     // string | One broker\'s, by its name in the machine (`mcp-github`, `my-git`, `egress`). (optional)
     broker: broker_example,
-    // 'mcp' | 'egress' | 'tunnels' | 'sessions' | 'images' | 'gateway' | 'one_off' | 'api' | 'exec' | One kind\'s. Without it, every kind but `exec`: the programs a machine ran are many more than what went through its brokers, and would bury them.  (optional)
+    // 'mcp' | 'egress' | 'tunnels' | 'sessions' | 'images' | 'gateway' | 'one_off' | 'api' | 'exec' | 'refused' | One kind\'s. Without it, every kind but `exec`: the programs a machine ran are many more than what went through its brokers, and would bury them.  (optional)
     kind: kind_example,
+    // boolean | Only what did not go as asked: what a session\'s sandbox was refused, and every request of a session\'s that failed. Without `kind`, neither the programs run nor the platform\'s calls.  (optional)
+    incidents: true,
+    // Date | Only what happened from then on. (optional)
+    since: 2013-10-20T19:20:30+01:00,
   } satisfies ListActivityRequest;
 
   try {
@@ -966,7 +1050,9 @@ example().catch(console.error);
 | **cursor** | `string` | From a previous page\&#39;s &#x60;nextCursor&#x60;. Opaque; one made up is &#x60;400&#x60;. | [Optional] [Defaults to `undefined`] |
 | **session** | `string` | One session\&#39;s. | [Optional] [Defaults to `undefined`] |
 | **broker** | `string` | One broker\&#39;s, by its name in the machine (&#x60;mcp-github&#x60;, &#x60;my-git&#x60;, &#x60;egress&#x60;). | [Optional] [Defaults to `undefined`] |
-| **kind** | `mcp`, `egress`, `tunnels`, `sessions`, `images`, `gateway`, `one_off`, `api`, `exec` | One kind\&#39;s. Without it, every kind but &#x60;exec&#x60;: the programs a machine ran are many more than what went through its brokers, and would bury them.  | [Optional] [Defaults to `undefined`] [Enum: mcp, egress, tunnels, sessions, images, gateway, one_off, api, exec] |
+| **kind** | `mcp`, `egress`, `tunnels`, `sessions`, `images`, `gateway`, `one_off`, `api`, `exec`, `refused` | One kind\&#39;s. Without it, every kind but &#x60;exec&#x60;: the programs a machine ran are many more than what went through its brokers, and would bury them.  | [Optional] [Defaults to `undefined`] [Enum: mcp, egress, tunnels, sessions, images, gateway, one_off, api, exec, refused] |
+| **incidents** | `boolean` | Only what did not go as asked: what a session\&#39;s sandbox was refused, and every request of a session\&#39;s that failed. Without &#x60;kind&#x60;, neither the programs run nor the platform\&#39;s calls.  | [Optional] [Defaults to `undefined`] |
+| **since** | `Date` | Only what happened from then on. | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 

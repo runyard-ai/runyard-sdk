@@ -69,6 +69,7 @@ docs/ErrorEvent.md
 docs/Event.md
 docs/EventsApi.md
 docs/EventsLine.md
+docs/FailingCalls.md
 docs/FileEntry.md
 docs/FireRequest.md
 docs/Firing.md
@@ -157,6 +158,7 @@ docs/ProviderUsage.md
 docs/QueuedTurn.md
 docs/QueuedTurnEdit.md
 docs/QuotaAmounts.md
+docs/RefusedTarget.md
 docs/RegisteredConnectApp.md
 docs/Resources.md
 docs/RewindRequest.md
@@ -173,6 +175,9 @@ docs/SandboxUsageHistory.md
 docs/SandboxUsagePoint.md
 docs/Schedule.md
 docs/Scope.md
+docs/SecurityReport.md
+docs/SecurityStep.md
+docs/SecurityTally.md
 docs/SelfDirectory.md
 docs/SelfDirectoryCurrent.md
 docs/Session.md
@@ -183,6 +188,7 @@ docs/SessionCostReportSession.md
 docs/SessionCostWindow.md
 docs/SessionEvent.md
 docs/SessionHarness.md
+docs/SessionIncidents.md
 docs/SessionLineage.md
 docs/SessionMatch.md
 docs/SessionMatchList.md
@@ -345,6 +351,7 @@ src/models/ErrorError.ts
 src/models/ErrorEvent.ts
 src/models/Event.ts
 src/models/EventsLine.ts
+src/models/FailingCalls.ts
 src/models/FileEntry.ts
 src/models/FireRequest.ts
 src/models/Firing.ts
@@ -427,6 +434,7 @@ src/models/ProviderUsage.ts
 src/models/QueuedTurn.ts
 src/models/QueuedTurnEdit.ts
 src/models/QuotaAmounts.ts
+src/models/RefusedTarget.ts
 src/models/RegisteredConnectApp.ts
 src/models/Resources.ts
 src/models/RewindRequest.ts
@@ -442,6 +450,9 @@ src/models/SandboxUsageHistory.ts
 src/models/SandboxUsagePoint.ts
 src/models/Schedule.ts
 src/models/Scope.ts
+src/models/SecurityReport.ts
+src/models/SecurityStep.ts
+src/models/SecurityTally.ts
 src/models/SelfDirectory.ts
 src/models/SelfDirectoryCurrent.ts
 src/models/Session.ts
@@ -452,6 +463,7 @@ src/models/SessionCostReportSession.ts
 src/models/SessionCostWindow.ts
 src/models/SessionEvent.ts
 src/models/SessionHarness.ts
+src/models/SessionIncidents.ts
 src/models/SessionLineage.ts
 src/models/SessionMatch.ts
 src/models/SessionMatchList.ts

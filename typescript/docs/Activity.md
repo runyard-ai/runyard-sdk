@@ -21,6 +21,7 @@ Name | Type
 `outcome` | string
 `bytesIn` | number
 `bytesOut` | number
+`hits` | number
 `request` | [ActivityMessage](ActivityMessage.md)
 `response` | [ActivityMessage](ActivityMessage.md)
 `bodiesOnRunner` | boolean
@@ -48,6 +49,7 @@ const example = {
   "outcome": null,
   "bytesIn": null,
   "bytesOut": null,
+  "hits": null,
   "request": null,
   "response": null,
   "bodiesOnRunner": null,

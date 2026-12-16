@@ -3197,6 +3197,19 @@ paths:
         each command a harness runs, so listed only when asked for, with
         `kind=exec`.
 
+        And what a session's sandbox tried to reach and was refused
+        (`kind: refused`): a name no egress rule allows (`action: resolve`,
+        `target` the name, `error` why), or an address that is not open
+        (`action: connect tcp`, `target` its address and port). Read from
+        each running sandbox's report every half a minute, so one entry
+        stands for every time it was refused since it was last read
+        (`hits`); what a sandbox is refused just before it sleeps may not
+        be read.
+
+        With `incidents=true`, only what did not go as asked: what was
+        refused, and every request that failed — answered `4xx` or `5xx`,
+        with an error, or ended by the gateway any way but `ok`.
+
         A summary of each, the newest first; `GET /v1/activity/{activityId}`
         is one whole. A member reads their own sessions'; an admin, everyone's.
       parameters:
@@ -3218,14 +3231,60 @@ paths:
             and would bury them.
           schema:
             type: string
-            enum: [mcp, egress, tunnels, sessions, images, gateway, one_off, api, exec]
+            enum: [mcp, egress, tunnels, sessions, images, gateway, one_off, api, exec, refused]
             x-go-type: ActivitySummaryKind
+        - name: incidents
+          in: query
+          description: |
+            Only what did not go as asked: what a session's sandbox was
+            refused, and every request of a session's that failed. Without
+            `kind`, neither the programs run nor the platform's calls.
+          schema: {type: boolean}
+        - name: since
+          in: query
+          description: Only what happened from then on.
+          schema: {type: string, format: date-time}
       responses:
         "200":
           description: The entries.
           content:
             application/json:
               schema: {$ref: "#/components/schemas/ActivityPage"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /v1/security:
+    get:
+      operationId: getSecurityReport
+      x-public: true
+      tags: [Sessions]
+      summary: What went wrong in the sessions, over a window
+      description: |
+        The sessions' activity (`GET /v1/activity`) read for what did not go
+        as asked, over a window, step by step: how many requests their
+        machines sent through brokers, how many of those failed — answered
+        `4xx` or `5xx`, with an error, or ended by the gateway any way but
+        `ok` — and how many times their sandboxes were refused something
+        they tried to reach; and the most of each — the names and
+        addresses most refused, the requests most failing, the sessions
+        with the most of either. Neither the programs run nor the
+        platform's calls count.
+
+        Only as far back as the activity is kept (`--activity-kept`, a
+        week by default). A member reads their own sessions'; an admin,
+        everyone's.
+      parameters:
+        - name: window
+          in: query
+          description: How far back to go. `24h` when it is not said.
+          schema: {$ref: "#/components/schemas/CostWindow"}
+      responses:
+        "200":
+          description: What went wrong over the window.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SecurityReport"}
         "400": {$ref: "#/components/responses/BadRequest"}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
@@ -7129,9 +7188,14 @@ components:
             token (`kind: api`). Absent for everything a session sent.
         kind:
           type: string
-          enum: [mcp, egress, tunnels, sessions, images, gateway, api, exec]
+          enum: [mcp, egress, tunnels, sessions, images, gateway, api, exec, refused]
           description: |
             What the broker is, which says how its requests are read.
+            `refused` is something the session's sandbox tried to reach and
+            was refused, through no broker: its `action` is `resolve` for a
+            name no egress rule allows, `connect` and the protocol for an
+            address that is not open, its `target` the name or the address,
+            its `error` why, and `hits` how many times.
             `gateway` is the sandboxes daemon's record of the request,
             through whatever broker: its `action` is what the broker said it
             was (`Runyard-Activity`), or the method, path and status.
@@ -7170,6 +7234,107 @@ components:
           type: integer
           format: int64
           description: A gateway entry's bytes to the machine.
+        hits:
+          type: integer
+          format: int64
+          description: |
+            A `refused` entry's: how many times it was refused since the
+            sandbox's report was last read. Absent for every other entry,
+            which is one request.
+    SecurityReport:
+      type: object
+      description: What went wrong in the sessions over a window (`GET /v1/security`).
+      required: [window, since, step, totals, series, refused, failing, sessions]
+      properties:
+        window: {$ref: "#/components/schemas/CostWindow"}
+        since: {type: string, format: date-time, description: Where the window starts.}
+        step:
+          type: string
+          enum: [hour, day]
+          x-enum-varnames: [SecurityStepHour, SecurityStepDay]
+          description: How long each of `series` is.
+        totals: {$ref: "#/components/schemas/SecurityTally"}
+        series:
+          type: array
+          description: The window step by step, the oldest first, each step there whether anything happened in it or not.
+          items: {$ref: "#/components/schemas/SecurityStep"}
+        refused:
+          type: array
+          maxItems: 50
+          description: What sandboxes were refused, the most refused first.
+          items: {$ref: "#/components/schemas/RefusedTarget"}
+        failing:
+          type: array
+          maxItems: 50
+          description: The requests that failed, by kind, broker and target, the most failed first.
+          items: {$ref: "#/components/schemas/FailingCalls"}
+        sessions:
+          type: array
+          maxItems: 50
+          description: The sessions with failed requests or refusals, the most first.
+          items: {$ref: "#/components/schemas/SessionIncidents"}
+    SecurityTally:
+      type: object
+      required: [requests, failed, refused, sessions]
+      properties:
+        requests: {type: integer, format: int64, description: Requests sessions' machines sent through brokers.}
+        failed: {type: integer, format: int64, description: Those of them that failed.}
+        refused: {type: integer, format: int64, description: Times sessions' sandboxes were refused something they tried to reach.}
+        sessions: {type: integer, format: int64, description: Sessions with a failed request or a refusal.}
+    SecurityStep:
+      allOf:
+        - $ref: "#/components/schemas/SecurityTally"
+        - type: object
+          required: [start]
+          properties:
+            start: {type: string, format: date-time}
+    RefusedTarget:
+      type: object
+      description: A name or an address sandboxes tried to reach and were refused.
+      required: [kind, target, hits, sessions, lastAt]
+      properties:
+        kind:
+          type: string
+          enum: [dns, connect]
+          description: "`dns`, a name no egress rule allows; `connect`, an address that is not open."
+        target: {type: string, example: example.com}
+        reason: {type: string, description: "Why a name was refused, the last time."}
+        hits: {type: integer, format: int64, description: How many times.}
+        sessions: {type: integer, format: int64, description: By how many sessions.}
+        lastAt: {type: string, format: date-time}
+    FailingCalls:
+      type: object
+      description: The failed requests of one kind, through one broker, to one target, and the last of them.
+      required: [kind, broker, target, failed, sessions, lastAt, lastId, action, status]
+      properties:
+        kind:
+          type: string
+          enum: [mcp, egress, tunnels, sessions, images, gateway]
+          x-go-type: ActivitySummaryKind
+        broker: {type: string}
+        target: {type: string}
+        failed: {type: integer, format: int64}
+        sessions: {type: integer, format: int64}
+        lastAt: {type: string, format: date-time}
+        lastId: {type: string, description: "The last's entry (`GET /v1/activity/{activityId}`)."}
+        action: {type: string, description: What the last was.}
+        status: {type: integer, description: "The last's answer's HTTP status; 0 when there was none."}
+        error: {type: string, description: What went wrong the last time.}
+        outcome:
+          type: string
+          enum: [ok, refused, unreachable, broken, lost]
+          x-go-type: ActivitySummaryOutcome
+          description: How the last ended, for a gateway entry.
+    SessionIncidents:
+      type: object
+      required: [sessionId, failed, refused, lastAt]
+      properties:
+        sessionId: {$ref: "#/components/schemas/Id"}
+        title: {type: string, description: "The session's title; absent once it is deleted."}
+        owner: {$ref: "#/components/schemas/Owner"}
+        failed: {type: integer, format: int64}
+        refused: {type: integer, format: int64}
+        lastAt: {type: string, format: date-time}
     ActivityMessage:
       type: object
       description: A request or an answer as it was sent.
