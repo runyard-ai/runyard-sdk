@@ -5924,7 +5924,25 @@ components:
         diskBytes:
           type: integer
           format: int64
-          description: What its disk has written, of the size it was given.
+          description: |
+            What its disk holds on the runner: every block written to it and
+            not since handed back. Measured from the host, so true, but not
+            what is in use in the sandbox: a file written and deleted stays
+            counted until the guest discards its blocks. What the sandbox
+            itself says it uses is `guestDiskUsedBytes`.
+        guestDiskUsedBytes:
+          type: integer
+          format: int64
+          description: |
+            What the sandbox's own filesystem says is in use, as `df` in it
+            would. The guest's account of itself, shown and never decided
+            from. Absent when it said nothing.
+        guestDiskTotalBytes:
+          type: integer
+          format: int64
+          description: |
+            The size of the sandbox's own filesystem, as the guest says.
+            Absent when it said nothing.
     UsageWindow:
       type: string
       enum: ["15m", "1h", "6h", "24h"]
@@ -5988,7 +6006,17 @@ components:
         diskBytes:
           type: integer
           format: int64
-          description: What its disk had written.
+          description: What its disk held on the runner, as `SandboxUsage.diskBytes`.
+        guestDiskUsedBytes:
+          type: integer
+          format: int64
+          description: |
+            What the sandbox's own filesystem said was in use, as
+            `SandboxUsage.guestDiskUsedBytes`: the guest's, never decided from.
+        guestDiskTotalBytes:
+          type: integer
+          format: int64
+          description: The size of the sandbox's own filesystem, as the guest said.
     SandboxProcessTable:
       type: object
       required: [total, truncated, items]

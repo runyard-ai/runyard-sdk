@@ -57,9 +57,27 @@ export interface SandboxUsage {
      */
     memoryBytes: number;
     /**
-     * What its disk has written, of the size it was given.
+     * What its disk holds on the runner: every block written to it and
+     * not since handed back. Measured from the host, so true, but not
+     * what is in use in the sandbox: a file written and deleted stays
+     * counted until the guest discards its blocks. What the sandbox
+     * itself says it uses is `guestDiskUsedBytes`.
+     * 
      */
     diskBytes: number;
+    /**
+     * What the sandbox's own filesystem says is in use, as `df` in it
+     * would. The guest's account of itself, shown and never decided
+     * from. Absent when it said nothing.
+     * 
+     */
+    guestDiskUsedBytes?: number;
+    /**
+     * The size of the sandbox's own filesystem, as the guest says.
+     * Absent when it said nothing.
+     * 
+     */
+    guestDiskTotalBytes?: number;
 }
 
 /**
@@ -87,6 +105,8 @@ export function SandboxUsageFromJSONTyped(json: any, ignoreDiscriminator: boolea
         'cpuPercent': json['cpuPercent'] == null ? undefined : json['cpuPercent'],
         'memoryBytes': json['memoryBytes'],
         'diskBytes': json['diskBytes'],
+        'guestDiskUsedBytes': json['guestDiskUsedBytes'] == null ? undefined : json['guestDiskUsedBytes'],
+        'guestDiskTotalBytes': json['guestDiskTotalBytes'] == null ? undefined : json['guestDiskTotalBytes'],
     };
 }
 
@@ -106,6 +126,8 @@ export function SandboxUsageToJSONTyped(value?: SandboxUsage | null, ignoreDiscr
         'cpuPercent': value['cpuPercent'],
         'memoryBytes': value['memoryBytes'],
         'diskBytes': value['diskBytes'],
+        'guestDiskUsedBytes': value['guestDiskUsedBytes'],
+        'guestDiskTotalBytes': value['guestDiskTotalBytes'],
     };
 }
 

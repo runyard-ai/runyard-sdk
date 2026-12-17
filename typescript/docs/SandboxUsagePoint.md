@@ -11,6 +11,8 @@ Name | Type
 `cpuPercent` | number
 `memoryBytes` | number
 `diskBytes` | number
+`guestDiskUsedBytes` | number
+`guestDiskTotalBytes` | number
 
 ## Example
 
@@ -23,6 +25,8 @@ const example = {
   "cpuPercent": 37.5,
   "memoryBytes": null,
   "diskBytes": null,
+  "guestDiskUsedBytes": null,
+  "guestDiskTotalBytes": null,
 } satisfies SandboxUsagePoint
 
 console.log(example)

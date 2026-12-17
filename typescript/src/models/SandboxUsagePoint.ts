@@ -35,9 +35,19 @@ export interface SandboxUsagePoint {
      */
     memoryBytes?: number;
     /**
-     * What its disk had written.
+     * What its disk held on the runner, as `SandboxUsage.diskBytes`.
      */
     diskBytes?: number;
+    /**
+     * What the sandbox's own filesystem said was in use, as
+     * `SandboxUsage.guestDiskUsedBytes`: the guest's, never decided from.
+     * 
+     */
+    guestDiskUsedBytes?: number;
+    /**
+     * The size of the sandbox's own filesystem, as the guest said.
+     */
+    guestDiskTotalBytes?: number;
 }
 
 /**
@@ -62,6 +72,8 @@ export function SandboxUsagePointFromJSONTyped(json: any, ignoreDiscriminator: b
         'cpuPercent': json['cpuPercent'] == null ? undefined : json['cpuPercent'],
         'memoryBytes': json['memoryBytes'] == null ? undefined : json['memoryBytes'],
         'diskBytes': json['diskBytes'] == null ? undefined : json['diskBytes'],
+        'guestDiskUsedBytes': json['guestDiskUsedBytes'] == null ? undefined : json['guestDiskUsedBytes'],
+        'guestDiskTotalBytes': json['guestDiskTotalBytes'] == null ? undefined : json['guestDiskTotalBytes'],
     };
 }
 
@@ -80,6 +92,8 @@ export function SandboxUsagePointToJSONTyped(value?: SandboxUsagePoint | null, i
         'cpuPercent': value['cpuPercent'],
         'memoryBytes': value['memoryBytes'],
         'diskBytes': value['diskBytes'],
+        'guestDiskUsedBytes': value['guestDiskUsedBytes'],
+        'guestDiskTotalBytes': value['guestDiskTotalBytes'],
     };
 }
 

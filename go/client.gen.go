@@ -3290,8 +3290,21 @@ type SandboxUsage struct {
 	// readings.
 	CpuPercent *float64 `json:"cpuPercent,omitempty"`
 
-	// DiskBytes What its disk has written, of the size it was given.
+	// DiskBytes What its disk holds on the runner: every block written to it and
+	// not since handed back. Measured from the host, so true, but not
+	// what is in use in the sandbox: a file written and deleted stays
+	// counted until the guest discards its blocks. What the sandbox
+	// itself says it uses is `guestDiskUsedBytes`.
 	DiskBytes int64 `json:"diskBytes"`
+
+	// GuestDiskTotalBytes The size of the sandbox's own filesystem, as the guest says.
+	// Absent when it said nothing.
+	GuestDiskTotalBytes *int64 `json:"guestDiskTotalBytes,omitempty"`
+
+	// GuestDiskUsedBytes What the sandbox's own filesystem says is in use, as `df` in it
+	// would. The guest's account of itself, shown and never decided
+	// from. Absent when it said nothing.
+	GuestDiskUsedBytes *int64 `json:"guestDiskUsedBytes,omitempty"`
 
 	// Limits The size the machine was given — the session's `resources`, with the
 	// host's defaults filled in. A figure the host did not say is absent.
@@ -3334,8 +3347,15 @@ type SandboxUsagePoint struct {
 	// CpuPercent Of every CPU the machine was given, as `SandboxUsage.cpuPercent`.
 	CpuPercent *float64 `json:"cpuPercent,omitempty"`
 
-	// DiskBytes What its disk had written.
+	// DiskBytes What its disk held on the runner, as `SandboxUsage.diskBytes`.
 	DiskBytes *int64 `json:"diskBytes,omitempty"`
+
+	// GuestDiskTotalBytes The size of the sandbox's own filesystem, as the guest said.
+	GuestDiskTotalBytes *int64 `json:"guestDiskTotalBytes,omitempty"`
+
+	// GuestDiskUsedBytes What the sandbox's own filesystem said was in use, as
+	// `SandboxUsage.guestDiskUsedBytes`: the guest's, never decided from.
+	GuestDiskUsedBytes *int64 `json:"guestDiskUsedBytes,omitempty"`
 
 	// MemoryBytes What its machine held of the host's memory.
 	MemoryBytes *int64 `json:"memoryBytes,omitempty"`
