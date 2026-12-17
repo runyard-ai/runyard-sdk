@@ -16,6 +16,7 @@ Name | Type
 `mcpConnectors` | Array&lt;string&gt;
 `env` | { [key: string]: string; }
 `sandbox` | [SandboxConfig](SandboxConfig.md)
+`permissions` | [Permissions](Permissions.md)
 
 ## Example
 
@@ -33,6 +34,7 @@ const example = {
   "mcpConnectors": null,
   "env": null,
   "sandbox": null,
+  "permissions": null,
 } satisfies SessionConfig
 
 console.log(example)

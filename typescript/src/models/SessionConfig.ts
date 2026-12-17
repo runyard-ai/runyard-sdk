@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { Permissions } from './Permissions.js';
+import {
+    PermissionsFromJSON,
+    PermissionsFromJSONTyped,
+    PermissionsToJSON,
+    PermissionsToJSONTyped,
+} from './Permissions.js';
 import type { SandboxConfig } from './SandboxConfig.js';
 import {
     SandboxConfigFromJSON,
@@ -83,6 +90,10 @@ export interface SessionConfig {
      * 
      */
     sandbox?: SandboxConfig;
+    /**
+     * 
+     */
+    permissions?: Permissions;
 }
 
 /**
@@ -111,6 +122,7 @@ export function SessionConfigFromJSONTyped(json: any, ignoreDiscriminator: boole
         'mcpConnectors': json['mcpConnectors'] == null ? undefined : json['mcpConnectors'],
         'env': json['env'] == null ? undefined : json['env'],
         'sandbox': json['sandbox'] == null ? undefined : SandboxConfigFromJSON(json['sandbox']),
+        'permissions': json['permissions'] == null ? undefined : PermissionsFromJSON(json['permissions']),
     };
 }
 
@@ -134,6 +146,7 @@ export function SessionConfigToJSONTyped(value?: SessionConfig | null, ignoreDis
         'mcpConnectors': value['mcpConnectors'],
         'env': value['env'],
         'sandbox': SandboxConfigToJSON(value['sandbox']),
+        'permissions': PermissionsToJSON(value['permissions']),
     };
 }
 

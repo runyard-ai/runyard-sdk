@@ -2467,6 +2467,498 @@ paths:
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
+  /v1/sessions/{sessionId}/permissions:
+    parameters:
+      - $ref: "#/components/parameters/SessionId"
+    get:
+      operationId: getSessionPermissions
+      x-public: true
+      tags: [Sessions]
+      summary: The policy attached to the session's principal
+      description: |
+        PROTOTYPE. A session is its agent's principal: what it may do through
+        each integration — its profile's policy, what the session overrides,
+        and what people granted it since — and the requests it made.
+        Requires `sessions.read`, over the session.
+      responses:
+        "200":
+          description: Its permissions.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SessionPermissions"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /v1/sessions/{sessionId}/blocks/{integration}:
+    parameters:
+      - $ref: "#/components/parameters/SessionId"
+      - name: integration
+        in: path
+        required: true
+        description: The integration's name, one the session's policy has.
+        schema: {type: string}
+    put:
+      operationId: blockSessionIntegration
+      x-public: true
+      tags: [Sessions]
+      summary: Block the session's changes through one integration, at once
+      description: |
+        PROTOTYPE. From its next request, the session's agent reads through
+        the integration and does nothing else: change, publish and
+        administer are denied whatever its policy, what was granted and what
+        was approved say — a git push is rejected with the reason, and who
+        blocked it. The session goes on as it is, its harness untouched. Its
+        policy says who blocked it and when (`blocked`), until it is lifted
+        (`DELETE`). Kept in the activity.
+        An admin's alone: a person holding `profiles.write`; anyone else is
+        refused (`403`).
+      responses:
+        "204":
+          description: Blocked; blocking again changes nothing, and keeps who blocked it first.
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      operationId: unblockSessionIntegration
+      x-public: true
+      tags: [Sessions]
+      summary: Lift a block, at once
+      description: |
+        PROTOTYPE. Its policy decides again, as it did before it was
+        blocked. Kept in the activity. An admin's alone, as blocking is.
+      responses:
+        "204":
+          description: Not blocked.
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /v1/sessions/{sessionId}/permissions/requests/{requestId}:
+    parameters:
+      - $ref: "#/components/parameters/SessionId"
+      - name: requestId
+        in: path
+        required: true
+        schema: {type: string}
+    post:
+      operationId: decidePermissionRequest
+      x-public: true
+      tags: [Sessions]
+      summary: Approve or deny what the session's agent asked for
+      description: |
+        PROTOTYPE. Its person or an admin decides, once.
+        Requires `sessions.write`, over the session, and a person signed in to
+        a UI: a session, a key or a token is refused (`403`). An `extension` —
+        which widens the policy past its profile — is decided only by a person
+        holding `profiles.write`; an `approval` of one request, by the
+        session's person too.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PermissionDecision"}
+      responses:
+        "200":
+          description: Decided.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PermissionRequest"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /v1/permissions/requests:
+    get:
+      operationId: listPermissionRequests
+      x-public: true
+      tags: [Sessions]
+      summary: What agents asked for, the pending first
+      description: |
+        PROTOTYPE. A member reads their own sessions'; an admin, everyone's.
+        Requires `sessions.read`.
+      parameters:
+        - name: state
+          in: query
+          schema: {$ref: "#/components/schemas/PermissionRequestState"}
+      responses:
+        "200":
+          description: The requests.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PermissionRequestList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+  /v1/integrations:
+    get:
+      operationId: listIntegrations
+      x-public: true
+      tags: [Sessions]
+      summary: The integrations a policy speaks of, and their operations by effect
+      description: |
+        PROTOTYPE. Each integration's operations, classified into four
+        effects from its OpenAPI document: read, change, publish, administer.
+        Requires `sessions.read`.
+      responses:
+        "200":
+          description: The integrations.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/IntegrationList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+  /v1/integrations/{integrationName}:
+    parameters:
+      - name: integrationName
+        in: path
+        required: true
+        schema: {type: string, pattern: "^[a-z][a-z0-9-]{0,39}$"}
+    get:
+      operationId: getIntegration
+      x-public: true
+      tags: [Sessions]
+      summary: An integration as declared, and every operation of its catalogue
+      description: |
+        PROTOTYPE. Its declaration, whether its credential is set (never the
+        credential), and each operation of its API with the effect it was
+        classified into, by a rule or by a person's review.
+        Requires `sessions.read`.
+      responses:
+        "200":
+          description: The integration.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/IntegrationDetail"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    put:
+      operationId: putIntegration
+      x-public: true
+      tags: [Sessions]
+      summary: Declare an integration, or change its declaration
+      description: |
+        PROTOTYPE. An operator declares a system the agents may reach: where
+        it is, the document describing its API (OpenAPI 3, Swagger 2 or a
+        Google Discovery document, fetched from `spec.url` or sent as
+        `specDocument`), how a request names the resource it acts on, and
+        the credential the server adds — which no agent ever holds. Every
+        operation is classified as it is saved; `overrides` are the review.
+        A `secret` left out keeps the one set.
+        Requires an admin, with `brokers.write`. A name a declared broker has
+        is refused (`409`); one of the built-in brokers' (`llm`, `egress`,
+        `tunnels`, `sessions`, …) or beginning `mcp-`, `400`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/IntegrationWrite"}
+      responses:
+        "200":
+          description: Declared.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/IntegrationDetail"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+    delete:
+      operationId: deleteIntegration
+      x-public: true
+      tags: [Sessions]
+      summary: Remove an integration
+      description: |
+        PROTOTYPE. Requires an admin, with `brokers.write`.
+      responses:
+        "204": {description: Removed.}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /v1/integrations/{integrationName}/tools:
+    parameters:
+      - $ref: "#/components/parameters/IntegrationName"
+    get:
+      operationId: listIntegrationTools
+      x-public: true
+      tags: [Sessions]
+      summary: The tools an admin wrote for an integration
+      description: |
+        PROTOTYPE. Each tool is a short JavaScript function the server runs
+        in a sandbox, served to a session as one of the tools of an MCP
+        server named for the integration. Its calls of the API go through
+        the integration's broker, which adds the credential.
+        Requires `sessions.read`.
+      responses:
+        "200":
+          description: Its tools.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/IntegrationToolList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /v1/integrations/{integrationName}/tools/{toolName}:
+    parameters:
+      - $ref: "#/components/parameters/IntegrationName"
+      - name: toolName
+        in: path
+        required: true
+        schema: {type: string, pattern: "^[a-z][a-z0-9_]{0,47}$"}
+    get:
+      operationId: getIntegrationTool
+      x-public: true
+      tags: [Sessions]
+      summary: A tool, its source and review, and its versions
+      description: |
+        PROTOTYPE. Requires `sessions.read`.
+      parameters:
+        - name: version
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1}
+          description: One of its versions; its latest when left out.
+      responses:
+        "200":
+          description: The tool.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/IntegrationToolDetail"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    put:
+      operationId: putIntegrationTool
+      x-public: true
+      tags: [Sessions]
+      summary: Save a tool, as its next version
+      description: |
+        PROTOTYPE. Refused (`400`, with the line) when the source is not a
+        tool. Nothing changes when it is the latest version again; a
+        version is never changed, and going back is saving an old one.
+        Requires an admin, with `brokers.write`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/IntegrationToolWrite"}
+      responses:
+        "200":
+          description: Saved.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/IntegrationToolDetail"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      operationId: deleteIntegrationTool
+      x-public: true
+      tags: [Sessions]
+      summary: Remove a tool, every version of it
+      description: |
+        PROTOTYPE. Requires an admin, with `brokers.write`.
+      responses:
+        "204": {description: Removed.}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /v1/integrations/{integrationName}/tool-checks:
+    parameters:
+      - $ref: "#/components/parameters/IntegrationName"
+    post:
+      operationId: checkIntegrationTool
+      x-public: true
+      tags: [Sessions]
+      summary: What a tool's source says of itself, reviewed, without saving it
+      description: |
+        PROTOTYPE. Requires an admin, with `brokers.write`: checking a source
+        runs it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source]
+              properties:
+                source: {type: string, maxLength: 200000}
+      responses:
+        "200":
+          description: Its check.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/IntegrationToolCheck"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /v1/integrations/{integrationName}/policy-checks:
+    parameters:
+      - $ref: "#/components/parameters/IntegrationName"
+    post:
+      operationId: checkIntegrationPolicy
+      x-public: true
+      tags: [Sessions]
+      summary: What a policy says of requests, and which grant decides, sending nothing
+      description: |
+        PROTOTYPE. A parent the request's path does not say is asked of the
+        integration's API, as the broker would.
+        Requires `profiles.write`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [policy, requests]
+              properties:
+                policy: {$ref: "#/components/schemas/IntegrationPolicy"}
+                requests:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: object
+                    required: [request]
+                    properties:
+                      request: {type: string, description: "`PATCH /repos/acme/api/issues/4`"}
+                      body: {type: string, description: "Its JSON body, when what it acts on is in it."}
+      responses:
+        "200":
+          description: Each request's decision.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: "#/components/schemas/PolicyCheck"}}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /v1/integrations/{integrationName}/refresh:
+    parameters:
+      - $ref: "#/components/parameters/IntegrationName"
+    post:
+      operationId: refreshIntegration
+      x-public: true
+      tags: [Sessions]
+      summary: Fetch its API document again
+      description: |
+        PROTOTYPE. What the document added is blocked until a person accepts
+        it; what it lost is listed.
+        Requires an admin, with `brokers.write`.
+      responses:
+        "200":
+          description: Fetched.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/IntegrationDetail"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /v1/integrations/{integrationName}/accept:
+    parameters:
+      - $ref: "#/components/parameters/IntegrationName"
+    post:
+      operationId: acceptIntegrationOperations
+      x-public: true
+      tags: [Sessions]
+      summary: Accept operations new to its API document
+      description: |
+        PROTOTYPE. Accepted, an operation is decided by policies like the
+        others. `all` accepts every one waiting and forgets those the document
+        has no more.
+        Requires an admin, with `brokers.write`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                operations: {type: array, items: {type: string}, description: "`GET /repos/{owner}/{repo}/agents/secrets`"}
+                all: {type: boolean}
+      responses:
+        "200":
+          description: Accepted.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/IntegrationDetail"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /v1/integrations/{integrationName}/access:
+    parameters:
+      - $ref: "#/components/parameters/IntegrationName"
+    post:
+      operationId: integrationAccess
+      x-public: true
+      tags: [Sessions]
+      summary: What a principal can actually do on it
+      description: |
+        PROTOTYPE. For a policy as it is being written, or a session — its
+        profile's policy and what people granted it since.
+        Requires `sessions.read`; a session's, over that session; a policy
+        being written, `profiles.write`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                policy: {$ref: "#/components/schemas/IntegrationPolicy"}
+                sessionId: {type: string}
+      responses:
+        "200":
+          description: Its access.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/IntegrationAccess"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /v1/integrations/{integrationName}/tool-runs:
+    parameters:
+      - $ref: "#/components/parameters/IntegrationName"
+    post:
+      operationId: runIntegrationTool
+      x-public: true
+      tags: [Sessions]
+      summary: Try a tool's source with an input
+      description: |
+        PROTOTYPE. Runs it as a session would, with the integration's
+        credential, and no policy but the tool's own: its declared calls and
+        its effect. Unless `live`, a call that changes anything is not sent,
+        and is shown as what would have been sent.
+        Requires an admin, with `brokers.write`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source, input]
+              properties:
+                source: {type: string, maxLength: 200000}
+                input: {type: object, additionalProperties: true}
+                live: {type: boolean, default: false}
+      responses:
+        "200":
+          description: The run.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/IntegrationToolRun"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
   /v1/sessions/{sessionId}/tokens:
     parameters:
       - $ref: "#/components/parameters/SessionId"
@@ -3191,6 +3683,10 @@ paths:
         And beside what sessions did, every call the Runyard platform made to
         this server's API with a platform token: `kind: api`,
         `actor: platform`, no session's and nobody's — an admin's to read.
+        And what an admin did to a session while it ran — an egress rule
+        paused or resumed, an integration blocked or unblocked —, the
+        session's, `kind: api` with no `actor`: its `action` says who did
+        what.
 
         And every program a session's machine ran, as its kernel recorded
         it before it ran (`kind: exec`): through no broker, and many for
@@ -3905,6 +4401,49 @@ paths:
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
         "409": {$ref: "#/components/responses/Conflict"}
+  /v1/sessions/{sessionId}/egress/{ruleName}/pause:
+    parameters:
+      - $ref: "#/components/parameters/SessionId"
+      - name: ruleName
+        in: path
+        required: true
+        description: The rule's `name`.
+        schema: {type: string, minLength: 1, maxLength: 63}
+    put:
+      operationId: pauseEgressRule
+      x-public: true
+      tags: [Sandbox]
+      summary: Pause a rule of the session's sandbox, at once
+      description: |
+        The rule is kept, as it was written, and opens nothing: its names no
+        longer resolve and the addresses they were pinned to are closed,
+        from the next connection — one already open goes on until it ends.
+        Neither the session nor its egress broker opens what it opened
+        again while it is paused. Listed `paused` until it is resumed
+        (`DELETE`). Kept in the activity. An admin's alone: anyone else is
+        refused (`403`).
+      responses:
+        "204":
+          description: Paused.
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+    delete:
+      operationId: resumeEgressRule
+      x-public: true
+      tags: [Sandbox]
+      summary: Resume a paused rule, at once
+      description: |
+        It opens what it did again, its names pinned again as they are next
+        resolved. Kept in the activity. An admin's alone, as pausing is.
+      responses:
+        "204":
+          description: Resumed.
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
   /v1/triggers:
     get:
       operationId: listTriggers
@@ -4133,6 +4672,11 @@ components:
         session's own — or, for a person signed in with a password or
         Google, every scope. Honoured only from the UIs' own origin.
   parameters:
+    IntegrationName:
+      name: integrationName
+      in: path
+      required: true
+      schema: {type: string, pattern: "^[a-z][a-z0-9-]{0,39}$"}
     Limit:
       name: limit
       in: query
@@ -6201,6 +6745,542 @@ components:
           description: Variables of the session's environment. Never a secret — those are brokers'.
           additionalProperties: {type: string}
         sandbox: {$ref: "#/components/schemas/SandboxConfig"}
+        permissions: {$ref: "#/components/schemas/Permissions"}
+    PermissionDecisionValue:
+      type: string
+      enum: [allow, ask, deny]
+      description: "`allow` it does; `ask` a person approves each time; `deny` it never does."
+    PermissionEffect:
+      type: string
+      enum: [read, change, publish, administer]
+    PermissionMode:
+      type: string
+      enum: [fixed, requestable]
+      description: "`fixed`: the agent has its policy and nothing more. `requestable`: it may ask for more, which a person grants."
+    IntegrationPolicy:
+      type: object
+      properties:
+        resources:
+          type: array
+          items: {type: string, example: acme/api}
+          description: The resources its effects below apply to, everything in them included. Grants say more, and more precisely.
+        grants:
+          type: array
+          items: {$ref: "#/components/schemas/PolicyGrant"}
+          description: |
+            What it may do on one resource and what is in it, by type. The most
+            specific grant that says an effect decides it: one on a deeper
+            resource first, then one narrowed by types; at the same place, deny
+            before ask before allow.
+        read: {$ref: "#/components/schemas/PermissionDecisionValue"}
+        change: {$ref: "#/components/schemas/PermissionDecisionValue"}
+        publish: {$ref: "#/components/schemas/PermissionDecisionValue"}
+        administer: {$ref: "#/components/schemas/PermissionDecisionValue"}
+        blocked:
+          allOf: [{$ref: "#/components/schemas/PolicyBlock"}]
+          description: |
+            A running session's alone, set by an admin
+            (`PUT /v1/sessions/{sessionId}/blocks/{integration}`):
+            everything but reading is denied, whatever else the policy
+            says. A profile's, or a spec's, is dropped when a session
+            starts.
+    PolicyBlock:
+      type: object
+      required: [by, at]
+      properties:
+        by: {type: string, description: Who blocked it.}
+        at: {type: string, format: date-time}
+    PolicyGrant:
+      type: object
+      required: ["on"]
+      properties:
+        "on":
+          type: string
+          description: "The resource, `type:id` (`repo:acme/api`, `file:1AbC…`), every one of a type (`repo:*`), an id alone, or `*` for everything."
+          example: repo:acme/api
+        types:
+          type: array
+          items: {type: string}
+          description: Only these types, in it or it; all of them when left out.
+        note: {type: string, description: "Why, for the people who review it."}
+        read: {$ref: "#/components/schemas/PermissionDecisionValue"}
+        change: {$ref: "#/components/schemas/PermissionDecisionValue"}
+        publish: {$ref: "#/components/schemas/PermissionDecisionValue"}
+        administer: {$ref: "#/components/schemas/PermissionDecisionValue"}
+    Permissions:
+      type: object
+      description: |
+        PROTOTYPE. What the session's agent may do through the integrations,
+        by effect: a profile's, kept by the sessions it starts. Sent in a
+        session's spec it replaces the profile's, and only a person holding
+        `profiles.write` may send it there: anyone else — a session or a
+        token above all — is refused (`403`).
+      properties:
+        mode: {$ref: "#/components/schemas/PermissionMode"}
+        integrations:
+          type: object
+          additionalProperties: {$ref: "#/components/schemas/IntegrationPolicy"}
+    PermissionSource:
+      type: string
+      enum: [profile, session, granted, default]
+    Principal:
+      type: object
+      required: [kind, id, name]
+      properties:
+        kind: {type: string, enum: [session]}
+        id: {type: string}
+        name: {type: string}
+    EffectState:
+      type: object
+      required: [effect, decision, source, operations]
+      properties:
+        effect: {$ref: "#/components/schemas/PermissionEffect"}
+        decision: {$ref: "#/components/schemas/PermissionDecisionValue"}
+        source: {$ref: "#/components/schemas/PermissionSource"}
+        grantedBy: {type: string}
+        operations: {type: integer}
+    ResourceState:
+      type: object
+      required: [name, source]
+      properties:
+        name: {type: string}
+        source: {$ref: "#/components/schemas/PermissionSource"}
+        grantedBy: {type: string}
+    IntegrationState:
+      type: object
+      required: [name, title, resourceLabel, resources, effects]
+      properties:
+        name: {type: string}
+        title: {type: string}
+        resourceLabel: {type: string}
+        resources: {type: array, items: {$ref: "#/components/schemas/ResourceState"}}
+        effects:
+          type: array
+          items: {$ref: "#/components/schemas/EffectState"}
+          description: Each effect's decision now — `deny`, from the `session`, for all but `read` while it is blocked.
+        blocked: {$ref: "#/components/schemas/PolicyBlock"}
+    SessionPermissions:
+      type: object
+      required: [principal, mode, integrations, requests]
+      properties:
+        principal: {$ref: "#/components/schemas/Principal"}
+        mode: {$ref: "#/components/schemas/PermissionMode"}
+        integrations: {type: array, items: {$ref: "#/components/schemas/IntegrationState"}}
+        requests: {type: array, items: {$ref: "#/components/schemas/PermissionRequest"}}
+    PermissionRequestState:
+      type: string
+      enum: [pending, approved, denied, used]
+    PermissionOperation:
+      type: object
+      required: [id, method, path, effect]
+      properties:
+        id: {type: string}
+        method: {type: string}
+        path: {type: string}
+        summary: {type: string}
+        effect: {$ref: "#/components/schemas/PermissionEffect"}
+        why: {type: string}
+        by: {type: string, description: "`rule` or `review`: how it was classified."}
+    PermissionRequest:
+      type: object
+      required: [id, sessionId, kind, integration, effect, resource, state, createdAt]
+      properties:
+        id: {type: string}
+        sessionId: {type: string}
+        sessionTitle: {type: string}
+        kind:
+          type: string
+          enum: [extension, approval]
+          description: "`extension`: more access the agent asked for its principal. `approval`: one operation its policy says a person approves."
+        integration: {type: string}
+        effect: {$ref: "#/components/schemas/PermissionEffect"}
+        resource: {type: string}
+        operation: {$ref: "#/components/schemas/PermissionOperation"}
+        detail: {type: string, description: "What the operation was asked to do, as the agent sent it."}
+        reason: {type: string}
+        state: {$ref: "#/components/schemas/PermissionRequestState"}
+        createdAt: {type: string, format: date-time}
+        decidedAt: {type: string, format: date-time}
+        decidedBy: {type: string}
+    PermissionRequestList:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/PermissionRequest"}}
+    PermissionDecision:
+      type: object
+      required: [approve]
+      properties:
+        approve: {type: boolean}
+    IntegrationEffect:
+      type: object
+      required: [effect, operations]
+      properties:
+        effect: {$ref: "#/components/schemas/PermissionEffect"}
+        operations: {type: array, items: {$ref: "#/components/schemas/PermissionOperation"}}
+    Integration:
+      type: object
+      required: [name, title, resourceLabel, effects]
+      properties:
+        name: {type: string}
+        title: {type: string}
+        resourceLabel: {type: string}
+        resourceExample: {type: string}
+        resourceTypes:
+          type: array
+          description: Its types of resource, outermost first.
+          items: {$ref: "#/components/schemas/IntegrationResourceType"}
+        pending: {type: integer, description: Operations new to its API document that nobody accepted yet; blocked.}
+        description: {type: string}
+        upstream: {type: string}
+        credentialSet: {type: boolean}
+        unscoped: {type: integer, description: Its operations a policy cannot scope to a resource.}
+        tools: {type: integer, description: How many tools an admin wrote for it.}
+        effectText:
+          type: object
+          additionalProperties: {type: string}
+          description: What each effect means for it.
+        effects: {type: array, items: {$ref: "#/components/schemas/IntegrationEffect"}}
+    IntegrationResourceType:
+      type: object
+      description: One of an integration's types of resource, as a list of them shows it.
+      required: [name, label]
+      properties:
+        name: {type: string}
+        label: {type: string}
+        example: {type: string}
+        parent: {type: string}
+        kind: {type: string, description: "What it is, wherever it sits: `secret`."}
+        inferred: {type: boolean, description: Read from its API document.}
+    IntegrationCondition:
+      type: object
+      description: A request of this operation is of another effect when its query or body says so — an event inserted with `sendUpdates=all` mails people.
+      required: [values, effect]
+      properties:
+        query: {type: string, description: A query parameter.}
+        body: {type: string, description: "A field of a JSON body, dotted: `parent.page_id`."}
+        values: {type: array, items: {type: string}, description: "Any of these; `*` is any value present."}
+        effect: {$ref: "#/components/schemas/PermissionEffect"}
+        why: {type: string}
+    PolicyCheck:
+      type: object
+      required: [method, path, chain, decision, reason]
+      properties:
+        method: {type: string}
+        path: {type: string}
+        operation: {type: string}
+        summary: {type: string}
+        effect: {$ref: "#/components/schemas/PermissionEffect"}
+        why: {type: string}
+        type: {type: string}
+        target: {type: string, description: "What it acts on: `issue acme/api#4`, `issues in repo acme/api`."}
+        chain: {type: array, items: {type: string}, description: "What was looked at, nearest first, up to what decided."}
+        decision: {type: string, description: "`allow`, `ask`, `deny`; `outside` when nothing the policy names reaches it; `unknown` when it is no operation of the API; `blocked` when it is new to the API and nobody accepted it yet."}
+        grant: {type: integer, description: The deciding grant's place in the policy's grants.}
+        at: {type: string}
+        reason: {type: string}
+    ResourceType:
+      type: object
+      description: |
+        A type of resource. Read from the API document's paths; declared, it
+        corrects the type of its name (no `from`: a parent, a lookup, a
+        label) or takes the place of the one on the same paths.
+      properties:
+        kind: {type: string, description: "What it is, wherever it sits: a repository's Actions secrets and an organization's are both `secret`. A grant narrowed to a kind reaches every type of it."}
+        inferred: {type: boolean, readOnly: true}
+        corrected: {type: boolean, readOnly: true}
+        label: {type: string, description: "Plural: Issues."}
+        example: {type: string}
+        id: {type: string, description: "Its id, from its parameters: `{owner}/{repo}#{index}`."}
+        parent: {type: string, description: "What it is in, `type:template`: `repo:{owner}/{repo}`."}
+        lookup:
+          type: object
+          description: Its parent found by asking the API, when its id does not say it.
+          required: [call, at, type]
+          properties:
+            call: {type: string, description: "`GET /files/{fileId}?fields=parents`"}
+            at: {type: string, description: "The answer's field: `parents.0`."}
+            type: {type: string}
+        from:
+          type: array
+          items: {type: string}
+          description: "The operations' paths that act on it: `/repos/{owner}/{repo}/issues/{index}/**`. Its collection's path, `/repos/{owner}/{repo}/issues`, creates or lists them."
+        in: {type: string, description: "Where creating one names its parent when no path does: `body:parents.0`. The parent is of `parent`'s type — `parent` may name a type alone — or of `lookup`'s."}
+        ignoreCase: {type: boolean, description: "Its ids are compared without case, as a forge compares owners and repositories. Read from its document for ids naming an account or a repository."}
+    IntegrationOverride:
+      type: object
+      required: [effect]
+      properties:
+        effect: {$ref: "#/components/schemas/PermissionEffect"}
+        why: {type: string}
+        when: {type: array, items: {$ref: "#/components/schemas/IntegrationCondition"}}
+    IntegrationDeclaration:
+      type: object
+      required: [title, credential]
+      properties:
+        title: {type: string, maxLength: 80}
+        description: {type: string, maxLength: 500}
+        upstream: {type: string, description: "Where its API is: `https://api.github.com`. From the document when left out, and then kept: a document fetched again that names another server is not followed there."}
+        base:
+          type: string
+          description: The path its API is under, at the upstream and at the broker. From the document when left out, and kept as `upstream` is.
+        spec:
+          type: object
+          properties:
+            url: {type: string, description: Where the server fetches the document describing the API.}
+        resources:
+          type: object
+          description: Corrections to the types of resource read from its API document, by name.
+          additionalProperties: {$ref: "#/components/schemas/ResourceType"}
+        credential:
+          type: object
+          required: [kind]
+          properties:
+            kind:
+              type: string
+              enum: [none, bearer, header, basic, query, github-app]
+              description: "`bearer`: `Authorization: Bearer <secret>`. `header`: `<header>: <prefix><secret>`. `basic`: `<username>:<secret>`. `query`: `?<query>=<secret>`. `github-app`: the secret is a GitHub App's private key (PEM), and each request goes with a token of the App's installation on the account it names — `/repos/{owner}/…`, `/orgs/{org}/…`, `/users/{user}/…`, git's `/{owner}/{repo}.git` — minted for the repositories of it the session's policy names, or for the installation whole when the policy names the account or `*`. A request naming no account is refused."
+            header: {type: string}
+            prefix: {type: string}
+            username: {type: string}
+            query: {type: string}
+            appId: {type: string, description: "A GitHub App's id, for `github-app`: not secret."}
+        git:
+          type: object
+          description: Git over HTTP to its repositories, which no API document describes — a fetch reads, a push changes, a push to the default branch publishes.
+          required: [upstream]
+          properties:
+            upstream: {type: string, description: "`https://github.com`"}
+            username: {type: string, description: "The username the secret is sent with: `x-access-token` at GitHub."}
+        effects:
+          type: object
+          description: What each effect means for this system, in a line, for the people who choose and the agents who read.
+          properties:
+            read: {type: string}
+            change: {type: string}
+            publish: {type: string}
+            administer: {type: string}
+        overrides:
+          type: object
+          description: The review, by operation id.
+          additionalProperties: {$ref: "#/components/schemas/IntegrationOverride"}
+        notes: {type: string, maxLength: 4000, description: What its agents are told of it besides.}
+    IntegrationWrite:
+      allOf:
+        - $ref: "#/components/schemas/IntegrationDeclaration"
+        - type: object
+          properties:
+            secret: {type: string, writeOnly: true, description: "The credential: kept by the server, never answered. Left out: the one set stays; empty: none."}
+            specDocument: {type: string, writeOnly: true, description: "The document itself, instead of fetching `spec.url`."}
+    CatalogOperation:
+      type: object
+      required: [id, method, path, effect, by, scoped]
+      properties:
+        id: {type: string}
+        method: {type: string}
+        path: {type: string}
+        summary: {type: string}
+        effect: {$ref: "#/components/schemas/PermissionEffect"}
+        why: {type: string}
+        by: {type: string, enum: [rule, review], description: "How it was classified."}
+        scoped: {type: boolean, description: Whether a request of it names a resource a policy can scope it to.}
+        type: {type: string, description: The type of resource it acts on.}
+        within: {type: boolean, description: "It creates or lists resources of its type in their parent: `POST /repos/{owner}/{repo}/issues`."}
+        pending: {type: boolean, description: New to its API document and not accepted yet; blocked whatever a policy says.}
+        since: {type: string, format: date-time, description: "When it was first seen, when pending."}
+        when: {type: array, items: {$ref: "#/components/schemas/IntegrationCondition"}}
+    IntegrationDetail:
+      allOf:
+        - $ref: "#/components/schemas/IntegrationDeclaration"
+        - type: object
+          required: [name, credentialSet, format, operations, warnings]
+          properties:
+            name: {type: string}
+            credentialSet: {type: boolean}
+            format: {type: string, description: "The document's: `openapi`, `swagger` or `discovery`."}
+            fetchedAt: {type: string, format: date-time}
+            operations: {type: array, items: {$ref: "#/components/schemas/CatalogOperation"}}
+            warnings: {type: array, items: {type: string}, description: What the server could not make sense of.}
+            pendingTypes: {type: array, items: {type: string}, description: "Its types of resource new to its document, or not where they were accepted in its tree: the operations on them are blocked until a person accepts them."}
+            types:
+              type: object
+              description: Its types of resource as they are, read from the document and corrected by `resources`.
+              additionalProperties: {$ref: "#/components/schemas/ResourceType"}
+            review: {$ref: "#/components/schemas/IntegrationReview"}
+    IntegrationReview:
+      type: object
+      required: [pending, removed]
+      properties:
+        pending: {type: integer, description: "Operations new to the document, blocked until accepted."}
+        removed: {type: array, items: {type: string}, description: "Accepted operations the document has no more: `GET /path`."}
+        at: {type: string, format: date-time, description: When people last accepted.}
+        by: {type: string}
+    IntegrationAccess:
+      type: object
+      description: What a principal can actually do on an integration, decided as the broker decides.
+      required: [rows, pending]
+      properties:
+        pending: {type: integer}
+        rows:
+          type: array
+          items:
+            type: object
+            required: [node, resource, what, operations, effects]
+            properties:
+              node: {type: string, description: "`type:id`; `*` for anything; empty for operations naming none."}
+              resource: {type: string}
+              kinds: {type: array, items: {type: string}, description: The types in it this row is of; none for the resource and everything else in it.}
+              what: {type: string}
+              operations: {type: integer}
+              granted: {type: boolean, description: "A person granted it, not the policy."}
+              effects:
+                type: object
+                additionalProperties:
+                  type: object
+                  required: [decision]
+                  properties:
+                    decision: {type: string, description: "`allow`, `ask`, `deny` or `outside`."}
+                    grant: {type: integer}
+                    at: {type: string}
+                    by: {type: string}
+    IntegrationToolInput:
+      type: object
+      required: [type]
+      properties:
+        type: {type: string}
+        description: {type: string}
+        optional: {type: boolean}
+        default: {}
+        enum: {type: array, items: {type: string}}
+        items: {type: string}
+    IntegrationToolMeta:
+      type: object
+      required: [title, description, input, effect, resource, computed, calls]
+      properties:
+        title: {type: string}
+        description: {type: string}
+        input: {type: object, additionalProperties: {$ref: "#/components/schemas/IntegrationToolInput"}}
+        effect: {type: string}
+        resource: {type: string, description: "A template of its input, `{owner}/{repo}`; `(computed)` when its code computes it."}
+        computed: {type: boolean}
+        calls: {type: array, items: {type: string}}
+        order: {type: array, items: {type: string}, description: Its input's fields in the order it lists them.}
+    IntegrationToolReviewedCall:
+      type: object
+      required: [call, operations]
+      properties:
+        call: {type: string}
+        operations:
+          type: array
+          items:
+            type: object
+            required: [id, summary, effect]
+            properties:
+              id: {type: string}
+              summary: {type: string}
+              effect: {type: string}
+              conditional: {type: boolean}
+        effect: {type: string}
+        problem: {type: string}
+        level: {type: string, enum: [error, warning, info]}
+    IntegrationToolReview:
+      type: object
+      required: [calls, findings]
+      properties:
+        calls: {type: array, items: {$ref: "#/components/schemas/IntegrationToolReviewedCall"}}
+        findings:
+          type: array
+          items:
+            type: object
+            required: [level, message]
+            properties:
+              level: {type: string, enum: [error, warning, info]}
+              message: {type: string}
+    IntegrationToolError:
+      type: object
+      required: [message]
+      properties:
+        message: {type: string}
+        line: {type: integer}
+    IntegrationToolVersion:
+      type: object
+      required: [version, savedAt, savedBy]
+      properties:
+        version: {type: integer}
+        savedAt: {type: string, format: date-time}
+        savedBy: {type: string}
+        note: {type: string}
+    IntegrationTool:
+      type: object
+      required: [integration, name, version, meta, savedAt, savedBy]
+      properties:
+        integration: {type: string}
+        name: {type: string}
+        version: {type: integer}
+        meta: {$ref: "#/components/schemas/IntegrationToolMeta"}
+        savedAt: {type: string, format: date-time}
+        savedBy: {type: string}
+        note: {type: string}
+        findings: {type: integer, description: How many of its review's calls and findings are warnings.}
+    IntegrationToolList:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/IntegrationTool"}}
+    IntegrationToolDetail:
+      allOf:
+        - $ref: "#/components/schemas/IntegrationTool"
+        - type: object
+          required: [source, review, versions, latest]
+          properties:
+            source: {type: string}
+            review: {$ref: "#/components/schemas/IntegrationToolReview"}
+            versions: {type: array, items: {$ref: "#/components/schemas/IntegrationToolVersion"}}
+            latest: {type: integer}
+    IntegrationToolWrite:
+      type: object
+      required: [source]
+      properties:
+        source: {type: string, maxLength: 200000}
+        note: {type: string, maxLength: 500}
+    IntegrationToolCheck:
+      type: object
+      properties:
+        meta: {$ref: "#/components/schemas/IntegrationToolMeta"}
+        error: {$ref: "#/components/schemas/IntegrationToolError"}
+        review: {$ref: "#/components/schemas/IntegrationToolReview"}
+    IntegrationToolRun:
+      type: object
+      required: [resource, calls, logs, ms]
+      properties:
+        resource: {type: string}
+        result: {}
+        calls:
+          type: array
+          items:
+            type: object
+            required: [method, path, verdict, ms]
+            properties:
+              method: {type: string}
+              path: {type: string}
+              operation: {type: string}
+              summary: {type: string}
+              effect: {type: string}
+              resource: {type: string}
+              query: {type: string}
+              body: {type: string}
+              verdict: {type: string, enum: [sent, dry-run, refused]}
+              reason: {type: string}
+              status: {type: integer}
+              ms: {type: integer}
+        logs: {type: array, items: {type: string}}
+        error: {$ref: "#/components/schemas/IntegrationToolError"}
+        ms: {type: integer}
+    IntegrationList:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/Integration"}}
     ProfileSpec:
       allOf:
         - $ref: "#/components/schemas/SessionConfig"
@@ -7228,7 +8308,10 @@ components:
             through whatever broker: its `action` is what the broker said it
             was (`Runyard-Activity`), or the method, path and status.
             `api` is a call made to this server's own API by `actor`: its
-            `action` is the method and the path.
+            `action` is the method and the path. With no `actor`, it is
+            what an admin did to the session — paused an egress rule,
+            blocked an integration —, its `action` who and what, its
+            `target` what it was done to.
             `exec` is a program the session's machine ran, through no broker
             and taking no time: its `action` is `exec`, the program's name
             and its arguments, and the entry whole says the rest (`exec`).

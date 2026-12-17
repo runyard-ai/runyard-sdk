@@ -13,6 +13,13 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime.js';
+import type { Permissions } from './Permissions.js';
+import {
+    PermissionsFromJSON,
+    PermissionsFromJSONTyped,
+    PermissionsToJSON,
+    PermissionsToJSONTyped,
+} from './Permissions.js';
 import type { SandboxConfig } from './SandboxConfig.js';
 import {
     SandboxConfigFromJSON,
@@ -86,6 +93,10 @@ export interface Profile {
     /**
      * 
      */
+    permissions?: Permissions;
+    /**
+     * 
+     */
     title: string;
     /**
      * 
@@ -155,6 +166,7 @@ export function ProfileFromJSONTyped(json: any, ignoreDiscriminator: boolean): P
         'mcpConnectors': json['mcpConnectors'] == null ? undefined : json['mcpConnectors'],
         'env': json['env'] == null ? undefined : json['env'],
         'sandbox': json['sandbox'] == null ? undefined : SandboxConfigFromJSON(json['sandbox']),
+        'permissions': json['permissions'] == null ? undefined : PermissionsFromJSON(json['permissions']),
         'title': json['title'],
         'description': json['description'] == null ? undefined : json['description'],
         'owner': json['owner'],
@@ -187,6 +199,7 @@ export function ProfileToJSONTyped(value?: Profile | null, ignoreDiscriminator: 
         'mcpConnectors': value['mcpConnectors'],
         'env': value['env'],
         'sandbox': SandboxConfigToJSON(value['sandbox']),
+        'permissions': PermissionsToJSON(value['permissions']),
         'title': value['title'],
         'description': value['description'],
         'owner': value['owner'],

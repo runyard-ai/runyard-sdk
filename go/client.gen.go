@@ -181,6 +181,12 @@ const (
 	Password CallerSignInVia = "password"
 )
 
+// Defines values for CatalogOperationBy.
+const (
+	Review CatalogOperationBy = "review"
+	Rule   CatalogOperationBy = "rule"
+)
+
 // Defines values for CaughtUpLineLine.
 const (
 	CaughtUpLineLineCaughtUp CaughtUpLineLine = "caughtUp"
@@ -356,6 +362,57 @@ const (
 	VolumeTransferring InfrastructureVolumeState = "transferring"
 )
 
+// Defines values for IntegrationDeclarationCredentialKind.
+const (
+	IntegrationDeclarationCredentialKindBasic     IntegrationDeclarationCredentialKind = "basic"
+	IntegrationDeclarationCredentialKindBearer    IntegrationDeclarationCredentialKind = "bearer"
+	IntegrationDeclarationCredentialKindGithubApp IntegrationDeclarationCredentialKind = "github-app"
+	IntegrationDeclarationCredentialKindHeader    IntegrationDeclarationCredentialKind = "header"
+	IntegrationDeclarationCredentialKindNone      IntegrationDeclarationCredentialKind = "none"
+	IntegrationDeclarationCredentialKindQuery     IntegrationDeclarationCredentialKind = "query"
+)
+
+// Defines values for IntegrationDetailCredentialKind.
+const (
+	IntegrationDetailCredentialKindBasic     IntegrationDetailCredentialKind = "basic"
+	IntegrationDetailCredentialKindBearer    IntegrationDetailCredentialKind = "bearer"
+	IntegrationDetailCredentialKindGithubApp IntegrationDetailCredentialKind = "github-app"
+	IntegrationDetailCredentialKindHeader    IntegrationDetailCredentialKind = "header"
+	IntegrationDetailCredentialKindNone      IntegrationDetailCredentialKind = "none"
+	IntegrationDetailCredentialKindQuery     IntegrationDetailCredentialKind = "query"
+)
+
+// Defines values for IntegrationToolReviewFindingsLevel.
+const (
+	IntegrationToolReviewFindingsLevelError   IntegrationToolReviewFindingsLevel = "error"
+	IntegrationToolReviewFindingsLevelInfo    IntegrationToolReviewFindingsLevel = "info"
+	IntegrationToolReviewFindingsLevelWarning IntegrationToolReviewFindingsLevel = "warning"
+)
+
+// Defines values for IntegrationToolReviewedCallLevel.
+const (
+	IntegrationToolReviewedCallLevelError   IntegrationToolReviewedCallLevel = "error"
+	IntegrationToolReviewedCallLevelInfo    IntegrationToolReviewedCallLevel = "info"
+	IntegrationToolReviewedCallLevelWarning IntegrationToolReviewedCallLevel = "warning"
+)
+
+// Defines values for IntegrationToolRunCallsVerdict.
+const (
+	IntegrationToolRunCallsVerdictDryRun  IntegrationToolRunCallsVerdict = "dry-run"
+	IntegrationToolRunCallsVerdictRefused IntegrationToolRunCallsVerdict = "refused"
+	IntegrationToolRunCallsVerdictSent    IntegrationToolRunCallsVerdict = "sent"
+)
+
+// Defines values for IntegrationWriteCredentialKind.
+const (
+	Basic     IntegrationWriteCredentialKind = "basic"
+	Bearer    IntegrationWriteCredentialKind = "bearer"
+	GithubApp IntegrationWriteCredentialKind = "github-app"
+	Header    IntegrationWriteCredentialKind = "header"
+	None      IntegrationWriteCredentialKind = "none"
+	Query     IntegrationWriteCredentialKind = "query"
+)
+
 // Defines values for KeySuspensionReason.
 const (
 	IssuerUnreachable KeySuspensionReason = "issuer_unreachable"
@@ -402,6 +459,54 @@ const (
 // Defines values for PartialLineLine.
 const (
 	PartialLineLinePartial PartialLineLine = "partial"
+)
+
+// Defines values for PermissionDecisionValue.
+const (
+	Allow PermissionDecisionValue = "allow"
+	Ask   PermissionDecisionValue = "ask"
+	Deny  PermissionDecisionValue = "deny"
+)
+
+// Defines values for PermissionEffect.
+const (
+	PermissionEffectAdminister PermissionEffect = "administer"
+	PermissionEffectChange     PermissionEffect = "change"
+	PermissionEffectPublish    PermissionEffect = "publish"
+	PermissionEffectRead       PermissionEffect = "read"
+)
+
+// Defines values for PermissionMode.
+const (
+	Fixed       PermissionMode = "fixed"
+	Requestable PermissionMode = "requestable"
+)
+
+// Defines values for PermissionRequestKind.
+const (
+	Approval  PermissionRequestKind = "approval"
+	Extension PermissionRequestKind = "extension"
+)
+
+// Defines values for PermissionRequestState.
+const (
+	PermissionRequestStateApproved PermissionRequestState = "approved"
+	PermissionRequestStateDenied   PermissionRequestState = "denied"
+	PermissionRequestStatePending  PermissionRequestState = "pending"
+	PermissionRequestStateUsed     PermissionRequestState = "used"
+)
+
+// Defines values for PermissionSource.
+const (
+	PermissionSourceDefault PermissionSource = "default"
+	PermissionSourceGranted PermissionSource = "granted"
+	PermissionSourceProfile PermissionSource = "profile"
+	PermissionSourceSession PermissionSource = "session"
+)
+
+// Defines values for PrincipalKind.
+const (
+	PrincipalKindSession PrincipalKind = "session"
 )
 
 // Defines values for ProviderStatus.
@@ -759,7 +864,10 @@ type Activity struct {
 	// through whatever broker: its `action` is what the broker said it
 	// was (`Runyard-Activity`), or the method, path and status.
 	// `api` is a call made to this server's own API by `actor`: its
-	// `action` is the method and the path.
+	// `action` is the method and the path. With no `actor`, it is
+	// what an admin did to the session — paused an egress rule,
+	// blocked an integration —, its `action` who and what, its
+	// `target` what it was done to.
 	// `exec` is a program the session's machine ran, through no broker
 	// and taking no time: its `action` is `exec`, the program's name
 	// and its arguments, and the entry whole says the rest (`exec`).
@@ -808,7 +916,10 @@ type ActivityActor string
 // through whatever broker: its `action` is what the broker said it
 // was (`Runyard-Activity`), or the method, path and status.
 // `api` is a call made to this server's own API by `actor`: its
-// `action` is the method and the path.
+// `action` is the method and the path. With no `actor`, it is
+// what an admin did to the session — paused an egress rule,
+// blocked an integration —, its `action` who and what, its
+// `target` what it was done to.
 // `exec` is a program the session's machine ran, through no broker
 // and taking no time: its `action` is `exec`, the program's name
 // and its arguments, and the entry whole says the rest (`exec`).
@@ -947,7 +1058,10 @@ type ActivitySummary struct {
 	// through whatever broker: its `action` is what the broker said it
 	// was (`Runyard-Activity`), or the method, path and status.
 	// `api` is a call made to this server's own API by `actor`: its
-	// `action` is the method and the path.
+	// `action` is the method and the path. With no `actor`, it is
+	// what an admin did to the session — paused an egress rule,
+	// blocked an integration —, its `action` who and what, its
+	// `target` what it was done to.
 	// `exec` is a program the session's machine ran, through no broker
 	// and taking no time: its `action` is `exec`, the program's name
 	// and its arguments, and the entry whole says the rest (`exec`).
@@ -990,7 +1104,10 @@ type ActivitySummaryActor string
 // through whatever broker: its `action` is what the broker said it
 // was (`Runyard-Activity`), or the method, path and status.
 // `api` is a call made to this server's own API by `actor`: its
-// `action` is the method and the path.
+// `action` is the method and the path. With no `actor`, it is
+// what an admin did to the session — paused an egress rule,
+// blocked an integration —, its `action` who and what, its
+// `target` what it was done to.
 // `exec` is a program the session's machine ran, through no broker
 // and taking no time: its `action` is `exec`, the program's name
 // and its arguments, and the entry whole says the rest (`exec`).
@@ -1368,6 +1485,37 @@ type CallerKind string
 
 // CallerSignInVia defines model for Caller.SignIn.Via.
 type CallerSignInVia string
+
+// CatalogOperation defines model for CatalogOperation.
+type CatalogOperation struct {
+	// By How it was classified.
+	By     CatalogOperationBy `json:"by"`
+	Effect PermissionEffect   `json:"effect"`
+	Id     string             `json:"id"`
+	Method string             `json:"method"`
+	Path   string             `json:"path"`
+
+	// Pending New to its API document and not accepted yet; blocked whatever a policy says.
+	Pending *bool `json:"pending,omitempty"`
+
+	// Scoped Whether a request of it names a resource a policy can scope it to.
+	Scoped bool `json:"scoped"`
+
+	// Since When it was first seen, when pending.
+	Since   *time.Time `json:"since,omitempty"`
+	Summary *string    `json:"summary,omitempty"`
+
+	// Type The type of resource it acts on.
+	Type *string                 `json:"type,omitempty"`
+	When *[]IntegrationCondition `json:"when,omitempty"`
+	Why  *string                 `json:"why,omitempty"`
+
+	// Within It creates or lists resources of its type in their parent: `POST /repos/{owner}/{repo}/issues`.
+	Within *bool `json:"within,omitempty"`
+}
+
+// CatalogOperationBy How it was classified.
+type CatalogOperationBy string
 
 // CaughtUp defines model for CaughtUp.
 type CaughtUp struct {
@@ -1766,6 +1914,16 @@ type DirectoryWorkspace struct {
 
 // DirectoryWorkspaceAccess defines model for DirectoryWorkspace.Access.
 type DirectoryWorkspaceAccess string
+
+// EffectState defines model for EffectState.
+type EffectState struct {
+	// Decision `allow` it does; `ask` a person approves each time; `deny` it never does.
+	Decision   PermissionDecisionValue `json:"decision"`
+	Effect     PermissionEffect        `json:"effect"`
+	GrantedBy  *string                 `json:"grantedBy,omitempty"`
+	Operations int                     `json:"operations"`
+	Source     PermissionSource        `json:"source"`
+}
 
 // EgressEvent What the session's sandbox may reach changed; this is all of it now.
 // Written when a sandbox wakes with rules other than the last ones
@@ -2252,6 +2410,493 @@ type InfrastructureVolume struct {
 
 // InfrastructureVolumeState `ready`: on its runner, to be attached. `transferring`: being moved to `transferringTo`, and attached by nothing until it is there. `deleting`: deleted while its runner is away, and gone once that runner is back.
 type InfrastructureVolumeState string
+
+// Integration defines model for Integration.
+type Integration struct {
+	CredentialSet *bool   `json:"credentialSet,omitempty"`
+	Description   *string `json:"description,omitempty"`
+
+	// EffectText What each effect means for it.
+	EffectText *map[string]string  `json:"effectText,omitempty"`
+	Effects    []IntegrationEffect `json:"effects"`
+	Name       string              `json:"name"`
+
+	// Pending Operations new to its API document that nobody accepted yet; blocked.
+	Pending         *int    `json:"pending,omitempty"`
+	ResourceExample *string `json:"resourceExample,omitempty"`
+	ResourceLabel   string  `json:"resourceLabel"`
+
+	// ResourceTypes Its types of resource, outermost first.
+	ResourceTypes *[]IntegrationResourceType `json:"resourceTypes,omitempty"`
+	Title         string                     `json:"title"`
+
+	// Tools How many tools an admin wrote for it.
+	Tools *int `json:"tools,omitempty"`
+
+	// Unscoped Its operations a policy cannot scope to a resource.
+	Unscoped *int    `json:"unscoped,omitempty"`
+	Upstream *string `json:"upstream,omitempty"`
+}
+
+// IntegrationAccess What a principal can actually do on an integration, decided as the broker decides.
+type IntegrationAccess struct {
+	Pending int `json:"pending"`
+	Rows    []struct {
+		Effects map[string]struct {
+			At *string `json:"at,omitempty"`
+			By *string `json:"by,omitempty"`
+
+			// Decision `allow`, `ask`, `deny` or `outside`.
+			Decision string `json:"decision"`
+			Grant    *int   `json:"grant,omitempty"`
+		} `json:"effects"`
+
+		// Granted A person granted it, not the policy.
+		Granted *bool `json:"granted,omitempty"`
+
+		// Kinds The types in it this row is of; none for the resource and everything else in it.
+		Kinds *[]string `json:"kinds,omitempty"`
+
+		// Node `type:id`; `*` for anything; empty for operations naming none.
+		Node       string `json:"node"`
+		Operations int    `json:"operations"`
+		Resource   string `json:"resource"`
+		What       string `json:"what"`
+	} `json:"rows"`
+}
+
+// IntegrationCondition A request of this operation is of another effect when its query or body says so — an event inserted with `sendUpdates=all` mails people.
+type IntegrationCondition struct {
+	// Body A field of a JSON body, dotted: `parent.page_id`.
+	Body   *string          `json:"body,omitempty"`
+	Effect PermissionEffect `json:"effect"`
+
+	// Query A query parameter.
+	Query *string `json:"query,omitempty"`
+
+	// Values Any of these; `*` is any value present.
+	Values []string `json:"values"`
+	Why    *string  `json:"why,omitempty"`
+}
+
+// IntegrationDeclaration defines model for IntegrationDeclaration.
+type IntegrationDeclaration struct {
+	// Base The path its API is under, at the upstream and at the broker. From the document when left out, and kept as `upstream` is.
+	Base       *string `json:"base,omitempty"`
+	Credential struct {
+		// AppId A GitHub App's id, for `github-app`: not secret.
+		AppId  *string `json:"appId,omitempty"`
+		Header *string `json:"header,omitempty"`
+
+		// Kind `bearer`: `Authorization: Bearer <secret>`. `header`: `<header>: <prefix><secret>`. `basic`: `<username>:<secret>`. `query`: `?<query>=<secret>`. `github-app`: the secret is a GitHub App's private key (PEM), and each request goes with a token of the App's installation on the account it names — `/repos/{owner}/…`, `/orgs/{org}/…`, `/users/{user}/…`, git's `/{owner}/{repo}.git` — minted for the repositories of it the session's policy names, or for the installation whole when the policy names the account or `*`. A request naming no account is refused.
+		Kind     IntegrationDeclarationCredentialKind `json:"kind"`
+		Prefix   *string                              `json:"prefix,omitempty"`
+		Query    *string                              `json:"query,omitempty"`
+		Username *string                              `json:"username,omitempty"`
+	} `json:"credential"`
+	Description *string `json:"description,omitempty"`
+
+	// Effects What each effect means for this system, in a line, for the people who choose and the agents who read.
+	Effects *struct {
+		Administer *string `json:"administer,omitempty"`
+		Change     *string `json:"change,omitempty"`
+		Publish    *string `json:"publish,omitempty"`
+		Read       *string `json:"read,omitempty"`
+	} `json:"effects,omitempty"`
+
+	// Git Git over HTTP to its repositories, which no API document describes — a fetch reads, a push changes, a push to the default branch publishes.
+	Git *struct {
+		// Upstream `https://github.com`
+		Upstream string `json:"upstream"`
+
+		// Username The username the secret is sent with: `x-access-token` at GitHub.
+		Username *string `json:"username,omitempty"`
+	} `json:"git,omitempty"`
+
+	// Notes What its agents are told of it besides.
+	Notes *string `json:"notes,omitempty"`
+
+	// Overrides The review, by operation id.
+	Overrides *map[string]IntegrationOverride `json:"overrides,omitempty"`
+
+	// Resources Corrections to the types of resource read from its API document, by name.
+	Resources *map[string]ResourceType `json:"resources,omitempty"`
+	Spec      *struct {
+		// Url Where the server fetches the document describing the API.
+		Url *string `json:"url,omitempty"`
+	} `json:"spec,omitempty"`
+	Title string `json:"title"`
+
+	// Upstream Where its API is: `https://api.github.com`. From the document when left out, and then kept: a document fetched again that names another server is not followed there.
+	Upstream *string `json:"upstream,omitempty"`
+}
+
+// IntegrationDeclarationCredentialKind `bearer`: `Authorization: Bearer <secret>`. `header`: `<header>: <prefix><secret>`. `basic`: `<username>:<secret>`. `query`: `?<query>=<secret>`. `github-app`: the secret is a GitHub App's private key (PEM), and each request goes with a token of the App's installation on the account it names — `/repos/{owner}/…`, `/orgs/{org}/…`, `/users/{user}/…`, git's `/{owner}/{repo}.git` — minted for the repositories of it the session's policy names, or for the installation whole when the policy names the account or `*`. A request naming no account is refused.
+type IntegrationDeclarationCredentialKind string
+
+// IntegrationDetail defines model for IntegrationDetail.
+type IntegrationDetail struct {
+	// Base The path its API is under, at the upstream and at the broker. From the document when left out, and kept as `upstream` is.
+	Base       *string `json:"base,omitempty"`
+	Credential struct {
+		// AppId A GitHub App's id, for `github-app`: not secret.
+		AppId  *string `json:"appId,omitempty"`
+		Header *string `json:"header,omitempty"`
+
+		// Kind `bearer`: `Authorization: Bearer <secret>`. `header`: `<header>: <prefix><secret>`. `basic`: `<username>:<secret>`. `query`: `?<query>=<secret>`. `github-app`: the secret is a GitHub App's private key (PEM), and each request goes with a token of the App's installation on the account it names — `/repos/{owner}/…`, `/orgs/{org}/…`, `/users/{user}/…`, git's `/{owner}/{repo}.git` — minted for the repositories of it the session's policy names, or for the installation whole when the policy names the account or `*`. A request naming no account is refused.
+		Kind     IntegrationDetailCredentialKind `json:"kind"`
+		Prefix   *string                         `json:"prefix,omitempty"`
+		Query    *string                         `json:"query,omitempty"`
+		Username *string                         `json:"username,omitempty"`
+	} `json:"credential"`
+	CredentialSet bool    `json:"credentialSet"`
+	Description   *string `json:"description,omitempty"`
+
+	// Effects What each effect means for this system, in a line, for the people who choose and the agents who read.
+	Effects *struct {
+		Administer *string `json:"administer,omitempty"`
+		Change     *string `json:"change,omitempty"`
+		Publish    *string `json:"publish,omitempty"`
+		Read       *string `json:"read,omitempty"`
+	} `json:"effects,omitempty"`
+	FetchedAt *time.Time `json:"fetchedAt,omitempty"`
+
+	// Format The document's: `openapi`, `swagger` or `discovery`.
+	Format string `json:"format"`
+
+	// Git Git over HTTP to its repositories, which no API document describes — a fetch reads, a push changes, a push to the default branch publishes.
+	Git *struct {
+		// Upstream `https://github.com`
+		Upstream string `json:"upstream"`
+
+		// Username The username the secret is sent with: `x-access-token` at GitHub.
+		Username *string `json:"username,omitempty"`
+	} `json:"git,omitempty"`
+	Name string `json:"name"`
+
+	// Notes What its agents are told of it besides.
+	Notes      *string            `json:"notes,omitempty"`
+	Operations []CatalogOperation `json:"operations"`
+
+	// Overrides The review, by operation id.
+	Overrides *map[string]IntegrationOverride `json:"overrides,omitempty"`
+
+	// PendingTypes Its types of resource new to its document, or not where they were accepted in its tree: the operations on them are blocked until a person accepts them.
+	PendingTypes *[]string `json:"pendingTypes,omitempty"`
+
+	// Resources Corrections to the types of resource read from its API document, by name.
+	Resources *map[string]ResourceType `json:"resources,omitempty"`
+	Review    *IntegrationReview       `json:"review,omitempty"`
+	Spec      *struct {
+		// Url Where the server fetches the document describing the API.
+		Url *string `json:"url,omitempty"`
+	} `json:"spec,omitempty"`
+	Title string `json:"title"`
+
+	// Types Its types of resource as they are, read from the document and corrected by `resources`.
+	Types *map[string]ResourceType `json:"types,omitempty"`
+
+	// Upstream Where its API is: `https://api.github.com`. From the document when left out, and then kept: a document fetched again that names another server is not followed there.
+	Upstream *string `json:"upstream,omitempty"`
+
+	// Warnings What the server could not make sense of.
+	Warnings []string `json:"warnings"`
+}
+
+// IntegrationDetailCredentialKind `bearer`: `Authorization: Bearer <secret>`. `header`: `<header>: <prefix><secret>`. `basic`: `<username>:<secret>`. `query`: `?<query>=<secret>`. `github-app`: the secret is a GitHub App's private key (PEM), and each request goes with a token of the App's installation on the account it names — `/repos/{owner}/…`, `/orgs/{org}/…`, `/users/{user}/…`, git's `/{owner}/{repo}.git` — minted for the repositories of it the session's policy names, or for the installation whole when the policy names the account or `*`. A request naming no account is refused.
+type IntegrationDetailCredentialKind string
+
+// IntegrationEffect defines model for IntegrationEffect.
+type IntegrationEffect struct {
+	Effect     PermissionEffect      `json:"effect"`
+	Operations []PermissionOperation `json:"operations"`
+}
+
+// IntegrationList defines model for IntegrationList.
+type IntegrationList struct {
+	Items []Integration `json:"items"`
+}
+
+// IntegrationOverride defines model for IntegrationOverride.
+type IntegrationOverride struct {
+	Effect PermissionEffect        `json:"effect"`
+	When   *[]IntegrationCondition `json:"when,omitempty"`
+	Why    *string                 `json:"why,omitempty"`
+}
+
+// IntegrationPolicy defines model for IntegrationPolicy.
+type IntegrationPolicy struct {
+	// Administer `allow` it does; `ask` a person approves each time; `deny` it never does.
+	Administer *PermissionDecisionValue `json:"administer,omitempty"`
+
+	// Blocked A running session's alone, set by an admin
+	// (`PUT /v1/sessions/{sessionId}/blocks/{integration}`):
+	// everything but reading is denied, whatever else the policy
+	// says. A profile's, or a spec's, is dropped when a session
+	// starts.
+	Blocked *PolicyBlock `json:"blocked,omitempty"`
+
+	// Change `allow` it does; `ask` a person approves each time; `deny` it never does.
+	Change *PermissionDecisionValue `json:"change,omitempty"`
+
+	// Grants What it may do on one resource and what is in it, by type. The most
+	// specific grant that says an effect decides it: one on a deeper
+	// resource first, then one narrowed by types; at the same place, deny
+	// before ask before allow.
+	Grants *[]PolicyGrant `json:"grants,omitempty"`
+
+	// Publish `allow` it does; `ask` a person approves each time; `deny` it never does.
+	Publish *PermissionDecisionValue `json:"publish,omitempty"`
+
+	// Read `allow` it does; `ask` a person approves each time; `deny` it never does.
+	Read *PermissionDecisionValue `json:"read,omitempty"`
+
+	// Resources The resources its effects below apply to, everything in them included. Grants say more, and more precisely.
+	Resources *[]string `json:"resources,omitempty"`
+}
+
+// IntegrationResourceType One of an integration's types of resource, as a list of them shows it.
+type IntegrationResourceType struct {
+	Example *string `json:"example,omitempty"`
+
+	// Inferred Read from its API document.
+	Inferred *bool `json:"inferred,omitempty"`
+
+	// Kind What it is, wherever it sits: `secret`.
+	Kind   *string `json:"kind,omitempty"`
+	Label  string  `json:"label"`
+	Name   string  `json:"name"`
+	Parent *string `json:"parent,omitempty"`
+}
+
+// IntegrationReview defines model for IntegrationReview.
+type IntegrationReview struct {
+	// At When people last accepted.
+	At *time.Time `json:"at,omitempty"`
+	By *string    `json:"by,omitempty"`
+
+	// Pending Operations new to the document, blocked until accepted.
+	Pending int `json:"pending"`
+
+	// Removed Accepted operations the document has no more: `GET /path`.
+	Removed []string `json:"removed"`
+}
+
+// IntegrationState defines model for IntegrationState.
+type IntegrationState struct {
+	Blocked *PolicyBlock `json:"blocked,omitempty"`
+
+	// Effects Each effect's decision now — `deny`, from the `session`, for all but `read` while it is blocked.
+	Effects       []EffectState   `json:"effects"`
+	Name          string          `json:"name"`
+	ResourceLabel string          `json:"resourceLabel"`
+	Resources     []ResourceState `json:"resources"`
+	Title         string          `json:"title"`
+}
+
+// IntegrationTool defines model for IntegrationTool.
+type IntegrationTool struct {
+	// Findings How many of its review's calls and findings are warnings.
+	Findings    *int                `json:"findings,omitempty"`
+	Integration string              `json:"integration"`
+	Meta        IntegrationToolMeta `json:"meta"`
+	Name        string              `json:"name"`
+	Note        *string             `json:"note,omitempty"`
+	SavedAt     time.Time           `json:"savedAt"`
+	SavedBy     string              `json:"savedBy"`
+	Version     int                 `json:"version"`
+}
+
+// IntegrationToolCheck defines model for IntegrationToolCheck.
+type IntegrationToolCheck struct {
+	Error  *IntegrationToolError  `json:"error,omitempty"`
+	Meta   *IntegrationToolMeta   `json:"meta,omitempty"`
+	Review *IntegrationToolReview `json:"review,omitempty"`
+}
+
+// IntegrationToolDetail defines model for IntegrationToolDetail.
+type IntegrationToolDetail struct {
+	// Findings How many of its review's calls and findings are warnings.
+	Findings    *int                     `json:"findings,omitempty"`
+	Integration string                   `json:"integration"`
+	Latest      int                      `json:"latest"`
+	Meta        IntegrationToolMeta      `json:"meta"`
+	Name        string                   `json:"name"`
+	Note        *string                  `json:"note,omitempty"`
+	Review      IntegrationToolReview    `json:"review"`
+	SavedAt     time.Time                `json:"savedAt"`
+	SavedBy     string                   `json:"savedBy"`
+	Source      string                   `json:"source"`
+	Version     int                      `json:"version"`
+	Versions    []IntegrationToolVersion `json:"versions"`
+}
+
+// IntegrationToolError defines model for IntegrationToolError.
+type IntegrationToolError struct {
+	Line    *int   `json:"line,omitempty"`
+	Message string `json:"message"`
+}
+
+// IntegrationToolInput defines model for IntegrationToolInput.
+type IntegrationToolInput struct {
+	Default     *interface{} `json:"default,omitempty"`
+	Description *string      `json:"description,omitempty"`
+	Enum        *[]string    `json:"enum,omitempty"`
+	Items       *string      `json:"items,omitempty"`
+	Optional    *bool        `json:"optional,omitempty"`
+	Type        string       `json:"type"`
+}
+
+// IntegrationToolList defines model for IntegrationToolList.
+type IntegrationToolList struct {
+	Items []IntegrationTool `json:"items"`
+}
+
+// IntegrationToolMeta defines model for IntegrationToolMeta.
+type IntegrationToolMeta struct {
+	Calls       []string                        `json:"calls"`
+	Computed    bool                            `json:"computed"`
+	Description string                          `json:"description"`
+	Effect      string                          `json:"effect"`
+	Input       map[string]IntegrationToolInput `json:"input"`
+
+	// Order Its input's fields in the order it lists them.
+	Order *[]string `json:"order,omitempty"`
+
+	// Resource A template of its input, `{owner}/{repo}`; `(computed)` when its code computes it.
+	Resource string `json:"resource"`
+	Title    string `json:"title"`
+}
+
+// IntegrationToolReview defines model for IntegrationToolReview.
+type IntegrationToolReview struct {
+	Calls    []IntegrationToolReviewedCall `json:"calls"`
+	Findings []struct {
+		Level   IntegrationToolReviewFindingsLevel `json:"level"`
+		Message string                             `json:"message"`
+	} `json:"findings"`
+}
+
+// IntegrationToolReviewFindingsLevel defines model for IntegrationToolReview.Findings.Level.
+type IntegrationToolReviewFindingsLevel string
+
+// IntegrationToolReviewedCall defines model for IntegrationToolReviewedCall.
+type IntegrationToolReviewedCall struct {
+	Call       string                            `json:"call"`
+	Effect     *string                           `json:"effect,omitempty"`
+	Level      *IntegrationToolReviewedCallLevel `json:"level,omitempty"`
+	Operations []struct {
+		Conditional *bool  `json:"conditional,omitempty"`
+		Effect      string `json:"effect"`
+		Id          string `json:"id"`
+		Summary     string `json:"summary"`
+	} `json:"operations"`
+	Problem *string `json:"problem,omitempty"`
+}
+
+// IntegrationToolReviewedCallLevel defines model for IntegrationToolReviewedCall.Level.
+type IntegrationToolReviewedCallLevel string
+
+// IntegrationToolRun defines model for IntegrationToolRun.
+type IntegrationToolRun struct {
+	Calls []struct {
+		Body      *string                        `json:"body,omitempty"`
+		Effect    *string                        `json:"effect,omitempty"`
+		Method    string                         `json:"method"`
+		Ms        int                            `json:"ms"`
+		Operation *string                        `json:"operation,omitempty"`
+		Path      string                         `json:"path"`
+		Query     *string                        `json:"query,omitempty"`
+		Reason    *string                        `json:"reason,omitempty"`
+		Resource  *string                        `json:"resource,omitempty"`
+		Status    *int                           `json:"status,omitempty"`
+		Summary   *string                        `json:"summary,omitempty"`
+		Verdict   IntegrationToolRunCallsVerdict `json:"verdict"`
+	} `json:"calls"`
+	Error    *IntegrationToolError `json:"error,omitempty"`
+	Logs     []string              `json:"logs"`
+	Ms       int                   `json:"ms"`
+	Resource string                `json:"resource"`
+	Result   *interface{}          `json:"result,omitempty"`
+}
+
+// IntegrationToolRunCallsVerdict defines model for IntegrationToolRun.Calls.Verdict.
+type IntegrationToolRunCallsVerdict string
+
+// IntegrationToolVersion defines model for IntegrationToolVersion.
+type IntegrationToolVersion struct {
+	Note    *string   `json:"note,omitempty"`
+	SavedAt time.Time `json:"savedAt"`
+	SavedBy string    `json:"savedBy"`
+	Version int       `json:"version"`
+}
+
+// IntegrationToolWrite defines model for IntegrationToolWrite.
+type IntegrationToolWrite struct {
+	Note   *string `json:"note,omitempty"`
+	Source string  `json:"source"`
+}
+
+// IntegrationWrite defines model for IntegrationWrite.
+type IntegrationWrite struct {
+	// Base The path its API is under, at the upstream and at the broker. From the document when left out, and kept as `upstream` is.
+	Base       *string `json:"base,omitempty"`
+	Credential struct {
+		// AppId A GitHub App's id, for `github-app`: not secret.
+		AppId  *string `json:"appId,omitempty"`
+		Header *string `json:"header,omitempty"`
+
+		// Kind `bearer`: `Authorization: Bearer <secret>`. `header`: `<header>: <prefix><secret>`. `basic`: `<username>:<secret>`. `query`: `?<query>=<secret>`. `github-app`: the secret is a GitHub App's private key (PEM), and each request goes with a token of the App's installation on the account it names — `/repos/{owner}/…`, `/orgs/{org}/…`, `/users/{user}/…`, git's `/{owner}/{repo}.git` — minted for the repositories of it the session's policy names, or for the installation whole when the policy names the account or `*`. A request naming no account is refused.
+		Kind     IntegrationWriteCredentialKind `json:"kind"`
+		Prefix   *string                        `json:"prefix,omitempty"`
+		Query    *string                        `json:"query,omitempty"`
+		Username *string                        `json:"username,omitempty"`
+	} `json:"credential"`
+	Description *string `json:"description,omitempty"`
+
+	// Effects What each effect means for this system, in a line, for the people who choose and the agents who read.
+	Effects *struct {
+		Administer *string `json:"administer,omitempty"`
+		Change     *string `json:"change,omitempty"`
+		Publish    *string `json:"publish,omitempty"`
+		Read       *string `json:"read,omitempty"`
+	} `json:"effects,omitempty"`
+
+	// Git Git over HTTP to its repositories, which no API document describes — a fetch reads, a push changes, a push to the default branch publishes.
+	Git *struct {
+		// Upstream `https://github.com`
+		Upstream string `json:"upstream"`
+
+		// Username The username the secret is sent with: `x-access-token` at GitHub.
+		Username *string `json:"username,omitempty"`
+	} `json:"git,omitempty"`
+
+	// Notes What its agents are told of it besides.
+	Notes *string `json:"notes,omitempty"`
+
+	// Overrides The review, by operation id.
+	Overrides *map[string]IntegrationOverride `json:"overrides,omitempty"`
+
+	// Resources Corrections to the types of resource read from its API document, by name.
+	Resources *map[string]ResourceType `json:"resources,omitempty"`
+
+	// Secret The credential: kept by the server, never answered. Left out: the one set stays; empty: none.
+	Secret *string `json:"secret,omitempty"`
+	Spec   *struct {
+		// Url Where the server fetches the document describing the API.
+		Url *string `json:"url,omitempty"`
+	} `json:"spec,omitempty"`
+
+	// SpecDocument The document itself, instead of fetching `spec.url`.
+	SpecDocument *string `json:"specDocument,omitempty"`
+	Title        string  `json:"title"`
+
+	// Upstream Where its API is: `https://api.github.com`. From the document when left out, and then kept: a document fetched again that names another server is not followed there.
+	Upstream *string `json:"upstream,omitempty"`
+}
+
+// IntegrationWriteCredentialKind `bearer`: `Authorization: Bearer <secret>`. `header`: `<header>: <prefix><secret>`. `basic`: `<username>:<secret>`. `query`: `?<query>=<secret>`. `github-app`: the secret is a GitHub App's private key (PEM), and each request goes with a token of the App's installation on the account it names — `/repos/{owner}/…`, `/orgs/{org}/…`, `/users/{user}/…`, git's `/{owner}/{repo}.git` — minted for the repositories of it the session's policy names, or for the installation whole when the policy names the account or `*`. A request naming no account is refused.
+type IntegrationWriteCredentialKind string
 
 // Invitation defines model for Invitation.
 type Invitation struct {
@@ -2749,6 +3394,80 @@ type PartialLine struct {
 // PartialLineLine defines model for PartialLine.Line.
 type PartialLineLine string
 
+// PermissionDecision defines model for PermissionDecision.
+type PermissionDecision struct {
+	Approve bool `json:"approve"`
+}
+
+// PermissionDecisionValue `allow` it does; `ask` a person approves each time; `deny` it never does.
+type PermissionDecisionValue string
+
+// PermissionEffect defines model for PermissionEffect.
+type PermissionEffect string
+
+// PermissionMode `fixed`: the agent has its policy and nothing more. `requestable`: it may ask for more, which a person grants.
+type PermissionMode string
+
+// PermissionOperation defines model for PermissionOperation.
+type PermissionOperation struct {
+	// By `rule` or `review`: how it was classified.
+	By      *string          `json:"by,omitempty"`
+	Effect  PermissionEffect `json:"effect"`
+	Id      string           `json:"id"`
+	Method  string           `json:"method"`
+	Path    string           `json:"path"`
+	Summary *string          `json:"summary,omitempty"`
+	Why     *string          `json:"why,omitempty"`
+}
+
+// PermissionRequest defines model for PermissionRequest.
+type PermissionRequest struct {
+	CreatedAt time.Time  `json:"createdAt"`
+	DecidedAt *time.Time `json:"decidedAt,omitempty"`
+	DecidedBy *string    `json:"decidedBy,omitempty"`
+
+	// Detail What the operation was asked to do, as the agent sent it.
+	Detail      *string          `json:"detail,omitempty"`
+	Effect      PermissionEffect `json:"effect"`
+	Id          string           `json:"id"`
+	Integration string           `json:"integration"`
+
+	// Kind `extension`: more access the agent asked for its principal. `approval`: one operation its policy says a person approves.
+	Kind         PermissionRequestKind  `json:"kind"`
+	Operation    *PermissionOperation   `json:"operation,omitempty"`
+	Reason       *string                `json:"reason,omitempty"`
+	Resource     string                 `json:"resource"`
+	SessionId    string                 `json:"sessionId"`
+	SessionTitle *string                `json:"sessionTitle,omitempty"`
+	State        PermissionRequestState `json:"state"`
+}
+
+// PermissionRequestKind `extension`: more access the agent asked for its principal. `approval`: one operation its policy says a person approves.
+type PermissionRequestKind string
+
+// PermissionRequestList defines model for PermissionRequestList.
+type PermissionRequestList struct {
+	Items []PermissionRequest `json:"items"`
+}
+
+// PermissionRequestState defines model for PermissionRequestState.
+type PermissionRequestState string
+
+// PermissionSource defines model for PermissionSource.
+type PermissionSource string
+
+// Permissions PROTOTYPE. What the session's agent may do through the integrations,
+// by effect: a profile's, kept by the sessions it starts. Sent in a
+// session's spec it replaces the profile's, and only a person holding
+// `profiles.write` may send it there: anyone else — a session or a
+// token above all — is refused (`403`).
+type Permissions struct {
+	Integrations *map[string]IntegrationPolicy `json:"integrations,omitempty"`
+
+	// Mode `fixed`: the agent has its policy and nothing more. `requestable`: it may ask for more, which a person grants.
+	Mode *PermissionMode `json:"mode,omitempty"`
+}
+
 // Placement Where the sandbox may run, among the sandboxes server's runners:
 // passed as it is to each sandbox the session is given, read where
 // the server places it (when it is made, and when it is made again
@@ -2759,6 +3478,73 @@ type Placement struct {
 	// Labels Every one must be a runner's, as an assigned label or a fact it reports (`arch`, `kvm`, …), as equal strings.
 	Labels *map[string]string `json:"labels,omitempty"`
 }
+
+// PolicyBlock defines model for PolicyBlock.
+type PolicyBlock struct {
+	At time.Time `json:"at"`
+
+	// By Who blocked it.
+	By string `json:"by"`
+}
+
+// PolicyCheck defines model for PolicyCheck.
+type PolicyCheck struct {
+	At *string `json:"at,omitempty"`
+
+	// Chain What was looked at, nearest first, up to what decided.
+	Chain []string `json:"chain"`
+
+	// Decision `allow`, `ask`, `deny`; `outside` when nothing the policy names reaches it; `unknown` when it is no operation of the API; `blocked` when it is new to the API and nobody accepted it yet.
+	Decision string            `json:"decision"`
+	Effect   *PermissionEffect `json:"effect,omitempty"`
+
+	// Grant The deciding grant's place in the policy's grants.
+	Grant     *int    `json:"grant,omitempty"`
+	Method    string  `json:"method"`
+	Operation *string `json:"operation,omitempty"`
+	Path      string  `json:"path"`
+	Reason    string  `json:"reason"`
+	Summary   *string `json:"summary,omitempty"`
+
+	// Target What it acts on: `issue acme/api#4`, `issues in repo acme/api`.
+	Target *string `json:"target,omitempty"`
+	Type   *string `json:"type,omitempty"`
+	Why    *string `json:"why,omitempty"`
+}
+
+// PolicyGrant defines model for PolicyGrant.
+type PolicyGrant struct {
+	// Administer `allow` it does; `ask` a person approves each time; `deny` it never does.
+	Administer *PermissionDecisionValue `json:"administer,omitempty"`
+
+	// Change `allow` it does; `ask` a person approves each time; `deny` it never does.
+	Change *PermissionDecisionValue `json:"change,omitempty"`
+
+	// Note Why, for the people who review it.
+	Note *string `json:"note,omitempty"`
+
+	// On The resource, `type:id` (`repo:acme/api`, `file:1AbC…`), every one of a type (`repo:*`), an id alone, or `*` for everything.
+	On string `json:"on"`
+
+	// Publish `allow` it does; `ask` a person approves each time; `deny` it never does.
+	Publish *PermissionDecisionValue `json:"publish,omitempty"`
+
+	// Read `allow` it does; `ask` a person approves each time; `deny` it never does.
+	Read *PermissionDecisionValue `json:"read,omitempty"`
+
+	// Types Only these types, in it or it; all of them when left out.
+	Types *[]string `json:"types,omitempty"`
+}
+
+// Principal defines model for Principal.
+type Principal struct {
+	Id   string        `json:"id"`
+	Kind PrincipalKind `json:"kind"`
+	Name string        `json:"name"`
+}
+
+// PrincipalKind defines model for Principal.Kind.
+type PrincipalKind string
 
 // Profile defines model for Profile.
 type Profile struct {
@@ -2796,6 +3582,13 @@ type Profile struct {
 
 	// Owner Who made it, who may use it always.
 	Owner Owner `json:"owner"`
+
+	// Permissions PROTOTYPE. What the session's agent may do through the integrations,
+	// by effect: a profile's, kept by the sessions it starts. Sent in a
+	// session's spec it replaces the profile's, and only a person holding
+	// `profiles.write` may send it there: anyone else — a session or a
+	// token above all — is refused (`403`).
+	Permissions *Permissions `json:"permissions,omitempty"`
 
 	// Provider The provider it runs on, by name, of a type its harness runs on
 	// (`400` otherwise); when absent, that of the session that started
@@ -2862,6 +3655,13 @@ type ProfileSpec struct {
 	// the provider does not declare is not refused here — the
 	// provider is the judge, at the turn.
 	Model *string `json:"model,omitempty"`
+
+	// Permissions PROTOTYPE. What the session's agent may do through the integrations,
+	// by effect: a profile's, kept by the sessions it starts. Sent in a
+	// session's spec it replaces the profile's, and only a person holding
+	// `profiles.write` may send it there: anyone else — a session or a
+	// token above all — is refused (`403`).
+	Permissions *Permissions `json:"permissions,omitempty"`
 
 	// Provider The provider it runs on, by name, of a type its harness runs on
 	// (`400` otherwise); when absent, that of the session that started
@@ -3138,6 +3938,53 @@ type RegisteredConnectApp struct {
 
 	// Source `release`: named by the release (`--apps-file`), and changed only by another; `console`: registered by an admin, here; `platform`: declared by the platform (`PUT /v1/connect/apps/{appId}`), and changed or removed only by it.
 	Source ConnectAppSource `json:"source"`
+}
+
+// ResourceState defines model for ResourceState.
+type ResourceState struct {
+	GrantedBy *string          `json:"grantedBy,omitempty"`
+	Name      string           `json:"name"`
+	Source    PermissionSource `json:"source"`
+}
+
+// ResourceType A type of resource. Read from the API document's paths; declared, it
+// corrects the type of its name (no `from`: a parent, a lookup, a
+// label) or takes the place of the one on the same paths.
+type ResourceType struct {
+	Corrected *bool   `json:"corrected,omitempty"`
+	Example   *string `json:"example,omitempty"`
+
+	// From The operations' paths that act on it: `/repos/{owner}/{repo}/issues/{index}/**`. Its collection's path, `/repos/{owner}/{repo}/issues`, creates or lists them.
+	From *[]string `json:"from,omitempty"`
+
+	// Id Its id, from its parameters: `{owner}/{repo}#{index}`.
+	Id *string `json:"id,omitempty"`
+
+	// IgnoreCase Its ids are compared without case, as a forge compares owners and repositories. Read from its document for ids naming an account or a repository.
+	IgnoreCase *bool `json:"ignoreCase,omitempty"`
+
+	// In Where creating one names its parent when no path does: `body:parents.0`. The parent is of `parent`'s type — `parent` may name a type alone — or of `lookup`'s.
+	In       *string `json:"in,omitempty"`
+	Inferred *bool   `json:"inferred,omitempty"`
+
+	// Kind What it is, wherever it sits: a repository's Actions secrets and an organization's are both `secret`. A grant narrowed to a kind reaches every type of it.
+	Kind *string `json:"kind,omitempty"`
+
+	// Label Plural: Issues.
+	Label *string `json:"label,omitempty"`
+
+	// Lookup Its parent found by asking the API, when its id does not say it.
+	Lookup *struct {
+		// At The answer's field: `parents.0`.
+		At string `json:"at"`
+
+		// Call `GET /files/{fileId}?fields=parents`
+		Call string `json:"call"`
+		Type string `json:"type"`
+	} `json:"lookup,omitempty"`
+
+	// Parent What it is in, `type:template`: `repo:{owner}/{repo}`.
+	Parent *string `json:"parent,omitempty"`
 }
 
 // Resources A sandbox's size. Absent fields are the default; more than `limits.maxResources` is `400`.
@@ -3650,6 +4497,13 @@ type SessionConfig struct {
 	// provider is the judge, at the turn.
 	Model *string `json:"model,omitempty"`
 
+	// Permissions PROTOTYPE. What the session's agent may do through the integrations,
+	// by effect: a profile's, kept by the sessions it starts. Sent in a
+	// session's spec it replaces the profile's, and only a person holding
+	// `profiles.write` may send it there: anyone else — a session or a
+	// token above all — is refused (`403`).
+	Permissions *Permissions `json:"permissions,omitempty"`
+
 	// Provider The provider it runs on, by name, of a type its harness runs on
 	// (`400` otherwise); when absent, that of the session that started
 	// it, if on the same harness and its person may use it, else its
@@ -3824,6 +4678,16 @@ type SessionPage struct {
 	NextCursor *string `json:"nextCursor,omitempty"`
 }
 
+// SessionPermissions defines model for SessionPermissions.
+type SessionPermissions struct {
+	Integrations []IntegrationState `json:"integrations"`
+
+	// Mode `fixed`: the agent has its policy and nothing more. `requestable`: it may ask for more, which a person grants.
+	Mode      PermissionMode      `json:"mode"`
+	Principal Principal           `json:"principal"`
+	Requests  []PermissionRequest `json:"requests"`
+}
+
 // SessionRef defines model for SessionRef.
 type SessionRef struct {
 	// Id Chosen by the caller, opaque to the server. A UUID unless the caller has a better one.
@@ -3978,6 +4842,13 @@ type SessionSpec struct {
 	// through its brokers may name it — itself — so lineage cannot
 	// be forged.
 	ParentId *Id `json:"parentId,omitempty"`
+
+	// Permissions PROTOTYPE. What the session's agent may do through the integrations,
+	// by effect: a profile's, kept by the sessions it starts. Sent in a
+	// session's spec it replaces the profile's, and only a person holding
+	// `profiles.write` may send it there: anyone else — a session or a
+	// token above all — is refused (`403`).
+	Permissions *Permissions `json:"permissions,omitempty"`
 
 	// ProfileId Chosen by the caller, opaque to the server. A UUID unless the caller has a better one.
 	ProfileId *Id `json:"profileId,omitempty"`
@@ -4966,6 +5837,9 @@ type From = int64
 // IdempotencyKey defines model for IdempotencyKey.
 type IdempotencyKey = string
 
+// IntegrationName defines model for IntegrationName.
+type IntegrationName = string
+
 // KeyId defines model for KeyId.
 type KeyId = string
 
@@ -5105,6 +5979,50 @@ type GetInfrastructureItemParams struct {
 	Window *CostWindow `form:"window,omitempty" json:"window,omitempty"`
 }
 
+// AcceptIntegrationOperationsJSONBody defines parameters for AcceptIntegrationOperations.
+type AcceptIntegrationOperationsJSONBody struct {
+	All *bool `json:"all,omitempty"`
+
+	// Operations `GET /repos/{owner}/{repo}/agents/secrets`
+	Operations *[]string `json:"operations,omitempty"`
+}
+
+// IntegrationAccessJSONBody defines parameters for IntegrationAccess.
+type IntegrationAccessJSONBody struct {
+	Policy    *IntegrationPolicy `json:"policy,omitempty"`
+	SessionId *string            `json:"sessionId,omitempty"`
+}
+
+// CheckIntegrationPolicyJSONBody defines parameters for CheckIntegrationPolicy.
+type CheckIntegrationPolicyJSONBody struct {
+	Policy   IntegrationPolicy `json:"policy"`
+	Requests []struct {
+		// Body Its JSON body, when what it acts on is in it.
+		Body *string `json:"body,omitempty"`
+
+		// Request `PATCH /repos/acme/api/issues/4`
+		Request string `json:"request"`
+	} `json:"requests"`
+}
+
+// CheckIntegrationToolJSONBody defines parameters for CheckIntegrationTool.
+type CheckIntegrationToolJSONBody struct {
+	Source string `json:"source"`
+}
+
+// RunIntegrationToolJSONBody defines parameters for RunIntegrationTool.
+type RunIntegrationToolJSONBody struct {
+	Input  map[string]interface{} `json:"input"`
+	Live   *bool                  `json:"live,omitempty"`
+	Source string                 `json:"source"`
+}
+
+// GetIntegrationToolParams defines parameters for GetIntegrationTool.
+type GetIntegrationToolParams struct {
+	// Version One of its versions; its latest when left out.
+	Version *int `form:"version,omitempty" json:"version,omitempty"`
+}
+
 // ListKeysParams defines parameters for ListKeys.
 type ListKeysParams struct {
 	// Limit At most this many; the default and ceiling are in `GET /v1/info`.
@@ -5127,6 +6045,11 @@ type ListMcpConnectorsParams struct {
 type AuthorizeMcpConnectorJSONBody struct {
 	// ReturnTo Where the person lands once it is done; the console when absent.
 	ReturnTo *string `json:"returnTo,omitempty"`
+}
+
+// ListPermissionRequestsParams defines parameters for ListPermissionRequests.
+type ListPermissionRequestsParams struct {
+	State *PermissionRequestState `form:"state,omitempty" json:"state,omitempty"`
 }
 
 // ListProfilesParams defines parameters for ListProfiles.
@@ -5392,6 +6315,27 @@ type ConnectTokenFormdataRequestBody = ConnectTokenRequest
 // ReceiveHookJSONRequestBody defines body for ReceiveHook for application/json ContentType.
 type ReceiveHookJSONRequestBody ReceiveHookJSONBody
 
+// PutIntegrationJSONRequestBody defines body for PutIntegration for application/json ContentType.
+type PutIntegrationJSONRequestBody = IntegrationWrite
+
+// AcceptIntegrationOperationsJSONRequestBody defines body for AcceptIntegrationOperations for application/json ContentType.
+type AcceptIntegrationOperationsJSONRequestBody AcceptIntegrationOperationsJSONBody
+
+// IntegrationAccessJSONRequestBody defines body for IntegrationAccess for application/json ContentType.
+type IntegrationAccessJSONRequestBody IntegrationAccessJSONBody
+
+// CheckIntegrationPolicyJSONRequestBody defines body for CheckIntegrationPolicy for application/json ContentType.
+type CheckIntegrationPolicyJSONRequestBody CheckIntegrationPolicyJSONBody
+
+// CheckIntegrationToolJSONRequestBody defines body for CheckIntegrationTool for application/json ContentType.
+type CheckIntegrationToolJSONRequestBody CheckIntegrationToolJSONBody
+
+// RunIntegrationToolJSONRequestBody defines body for RunIntegrationTool for application/json ContentType.
+type RunIntegrationToolJSONRequestBody RunIntegrationToolJSONBody
+
+// PutIntegrationToolJSONRequestBody defines body for PutIntegrationTool for application/json ContentType.
+type PutIntegrationToolJSONRequestBody = IntegrationToolWrite
+
 // CreateInvitationJSONRequestBody defines body for CreateInvitation for application/json ContentType.
 type CreateInvitationJSONRequestBody = NewInvitation
 
@@ -5451,6 +6395,9 @@ type ForkSessionJSONRequestBody = ForkRequest
 
 // InterruptJSONRequestBody defines body for Interrupt for application/json ContentType.
 type InterruptJSONRequestBody InterruptJSONBody
+
+// DecidePermissionRequestJSONRequestBody defines body for DecidePermissionRequest for application/json ContentType.
+type DecidePermissionRequestJSONRequestBody = PermissionDecision
 
 // EditQueuedTurnJSONRequestBody defines body for EditQueuedTurn for application/json ContentType.
 type EditQueuedTurnJSONRequestBody = QueuedTurnEdit
@@ -6339,6 +7286,62 @@ type ClientInterface interface {
 	// GetInfrastructureItem request
 	GetInfrastructureItem(ctx context.Context, kind InfrastructureKind, id string, params *GetInfrastructureItemParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListIntegrations request
+	ListIntegrations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteIntegration request
+	DeleteIntegration(ctx context.Context, integrationName string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIntegration request
+	GetIntegration(ctx context.Context, integrationName string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutIntegrationWithBody request with any body
+	PutIntegrationWithBody(ctx context.Context, integrationName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PutIntegration(ctx context.Context, integrationName string, body PutIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AcceptIntegrationOperationsWithBody request with any body
+	AcceptIntegrationOperationsWithBody(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AcceptIntegrationOperations(ctx context.Context, integrationName IntegrationName, body AcceptIntegrationOperationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// IntegrationAccessWithBody request with any body
+	IntegrationAccessWithBody(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	IntegrationAccess(ctx context.Context, integrationName IntegrationName, body IntegrationAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CheckIntegrationPolicyWithBody request with any body
+	CheckIntegrationPolicyWithBody(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CheckIntegrationPolicy(ctx context.Context, integrationName IntegrationName, body CheckIntegrationPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RefreshIntegration request
+	RefreshIntegration(ctx context.Context, integrationName IntegrationName, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CheckIntegrationToolWithBody request with any body
+	CheckIntegrationToolWithBody(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CheckIntegrationTool(ctx context.Context, integrationName IntegrationName, body CheckIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RunIntegrationToolWithBody request with any body
+	RunIntegrationToolWithBody(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	RunIntegrationTool(ctx context.Context, integrationName IntegrationName, body RunIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListIntegrationTools request
+	ListIntegrationTools(ctx context.Context, integrationName IntegrationName, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteIntegrationTool request
+	DeleteIntegrationTool(ctx context.Context, integrationName IntegrationName, toolName string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIntegrationTool request
+	GetIntegrationTool(ctx context.Context, integrationName IntegrationName, toolName string, params *GetIntegrationToolParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutIntegrationToolWithBody request with any body
+	PutIntegrationToolWithBody(ctx context.Context, integrationName IntegrationName, toolName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PutIntegrationTool(ctx context.Context, integrationName IntegrationName, toolName string, body PutIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListInvitations request
 	ListInvitations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -6405,6 +7408,9 @@ type ClientInterface interface {
 
 	// GetContract request
 	GetContract(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListPermissionRequests request
+	ListPermissionRequests(ctx context.Context, params *ListPermissionRequestsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListProfiles request
 	ListProfiles(ctx context.Context, params *ListProfilesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6520,6 +7526,12 @@ type ClientInterface interface {
 	// StopBackgroundTask request
 	StopBackgroundTask(ctx context.Context, sessionId SessionId, taskId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// UnblockSessionIntegration request
+	UnblockSessionIntegration(ctx context.Context, sessionId SessionId, integration string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BlockSessionIntegration request
+	BlockSessionIntegration(ctx context.Context, sessionId SessionId, integration string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CompactWithBody request with any body
 	CompactWithBody(ctx context.Context, sessionId SessionId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -6533,6 +7545,12 @@ type ClientInterface interface {
 
 	// DropEgressRule request
 	DropEgressRule(ctx context.Context, sessionId SessionId, ruleName string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ResumeEgressRule request
+	ResumeEgressRule(ctx context.Context, sessionId SessionId, ruleName string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PauseEgressRule request
+	PauseEgressRule(ctx context.Context, sessionId SessionId, ruleName string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StreamEvents request
 	StreamEvents(ctx context.Context, sessionId SessionId, params *StreamEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6573,6 +7591,14 @@ type ClientInterface interface {
 
 	// GetLineage request
 	GetLineage(ctx context.Context, sessionId SessionId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSessionPermissions request
+	GetSessionPermissions(ctx context.Context, sessionId SessionId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DecidePermissionRequestWithBody request with any body
+	DecidePermissionRequestWithBody(ctx context.Context, sessionId SessionId, requestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	DecidePermissionRequest(ctx context.Context, sessionId SessionId, requestId string, body DecidePermissionRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CancelQueuedTurn request
 	CancelQueuedTurn(ctx context.Context, sessionId SessionId, turnId QueuedTurnId, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -7103,6 +8129,258 @@ func (c *Client) GetInfrastructureItem(ctx context.Context, kind InfrastructureK
 	return c.Client.Do(req)
 }
 
+func (c *Client) ListIntegrations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListIntegrationsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteIntegration(ctx context.Context, integrationName string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteIntegrationRequest(c.Server, integrationName)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetIntegration(ctx context.Context, integrationName string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIntegrationRequest(c.Server, integrationName)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PutIntegrationWithBody(ctx context.Context, integrationName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutIntegrationRequestWithBody(c.Server, integrationName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PutIntegration(ctx context.Context, integrationName string, body PutIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutIntegrationRequest(c.Server, integrationName, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AcceptIntegrationOperationsWithBody(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAcceptIntegrationOperationsRequestWithBody(c.Server, integrationName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AcceptIntegrationOperations(ctx context.Context, integrationName IntegrationName, body AcceptIntegrationOperationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAcceptIntegrationOperationsRequest(c.Server, integrationName, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) IntegrationAccessWithBody(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIntegrationAccessRequestWithBody(c.Server, integrationName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) IntegrationAccess(ctx context.Context, integrationName IntegrationName, body IntegrationAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIntegrationAccessRequest(c.Server, integrationName, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CheckIntegrationPolicyWithBody(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCheckIntegrationPolicyRequestWithBody(c.Server, integrationName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CheckIntegrationPolicy(ctx context.Context, integrationName IntegrationName, body CheckIntegrationPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCheckIntegrationPolicyRequest(c.Server, integrationName, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RefreshIntegration(ctx context.Context, integrationName IntegrationName, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefreshIntegrationRequest(c.Server, integrationName)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CheckIntegrationToolWithBody(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCheckIntegrationToolRequestWithBody(c.Server, integrationName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CheckIntegrationTool(ctx context.Context, integrationName IntegrationName, body CheckIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCheckIntegrationToolRequest(c.Server, integrationName, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RunIntegrationToolWithBody(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRunIntegrationToolRequestWithBody(c.Server, integrationName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RunIntegrationTool(ctx context.Context, integrationName IntegrationName, body RunIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRunIntegrationToolRequest(c.Server, integrationName, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListIntegrationTools(ctx context.Context, integrationName IntegrationName, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListIntegrationToolsRequest(c.Server, integrationName)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteIntegrationTool(ctx context.Context, integrationName IntegrationName, toolName string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteIntegrationToolRequest(c.Server, integrationName, toolName)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetIntegrationTool(ctx context.Context, integrationName IntegrationName, toolName string, params *GetIntegrationToolParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIntegrationToolRequest(c.Server, integrationName, toolName, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PutIntegrationToolWithBody(ctx context.Context, integrationName IntegrationName, toolName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutIntegrationToolRequestWithBody(c.Server, integrationName, toolName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PutIntegrationTool(ctx context.Context, integrationName IntegrationName, toolName string, body PutIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutIntegrationToolRequest(c.Server, integrationName, toolName, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) ListInvitations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListInvitationsRequest(c.Server)
 	if err != nil {
@@ -7393,6 +8671,18 @@ func (c *Client) PutMcpConnectorUsers(ctx context.Context, mcpConnectorName McpC
 
 func (c *Client) GetContract(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetContractRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListPermissionRequests(ctx context.Context, params *ListPermissionRequestsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListPermissionRequestsRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -7895,6 +9185,30 @@ func (c *Client) StopBackgroundTask(ctx context.Context, sessionId SessionId, ta
 	return c.Client.Do(req)
 }
 
+func (c *Client) UnblockSessionIntegration(ctx context.Context, sessionId SessionId, integration string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUnblockSessionIntegrationRequest(c.Server, sessionId, integration)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BlockSessionIntegration(ctx context.Context, sessionId SessionId, integration string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBlockSessionIntegrationRequest(c.Server, sessionId, integration)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) CompactWithBody(ctx context.Context, sessionId SessionId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCompactRequestWithBody(c.Server, sessionId, contentType, body)
 	if err != nil {
@@ -7945,6 +9259,30 @@ func (c *Client) ListEgressRules(ctx context.Context, sessionId SessionId, reqEd
 
 func (c *Client) DropEgressRule(ctx context.Context, sessionId SessionId, ruleName string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDropEgressRuleRequest(c.Server, sessionId, ruleName)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ResumeEgressRule(ctx context.Context, sessionId SessionId, ruleName string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewResumeEgressRuleRequest(c.Server, sessionId, ruleName)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PauseEgressRule(ctx context.Context, sessionId SessionId, ruleName string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPauseEgressRuleRequest(c.Server, sessionId, ruleName)
 	if err != nil {
 		return nil, err
 	}
@@ -8113,6 +9451,42 @@ func (c *Client) Interrupt(ctx context.Context, sessionId SessionId, body Interr
 
 func (c *Client) GetLineage(ctx context.Context, sessionId SessionId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetLineageRequest(c.Server, sessionId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetSessionPermissions(ctx context.Context, sessionId SessionId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSessionPermissionsRequest(c.Server, sessionId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DecidePermissionRequestWithBody(ctx context.Context, sessionId SessionId, requestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDecidePermissionRequestRequestWithBody(c.Server, sessionId, requestId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DecidePermissionRequest(ctx context.Context, sessionId SessionId, requestId string, body DecidePermissionRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDecidePermissionRequestRequest(c.Server, sessionId, requestId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -9919,6 +11293,609 @@ func NewGetInfrastructureItemRequest(server string, kind InfrastructureKind, id 
 	return req, nil
 }
 
+// NewListIntegrationsRequest generates requests for ListIntegrations
+func NewListIntegrationsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteIntegrationRequest generates requests for DeleteIntegration
+func NewDeleteIntegrationRequest(server string, integrationName string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetIntegrationRequest generates requests for GetIntegration
+func NewGetIntegrationRequest(server string, integrationName string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPutIntegrationRequest calls the generic PutIntegration builder with application/json body
+func NewPutIntegrationRequest(server string, integrationName string, body PutIntegrationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutIntegrationRequestWithBody(server, integrationName, "application/json", bodyReader)
+}
+
+// NewPutIntegrationRequestWithBody generates requests for PutIntegration with any type of body
+func NewPutIntegrationRequestWithBody(server string, integrationName string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAcceptIntegrationOperationsRequest calls the generic AcceptIntegrationOperations builder with application/json body
+func NewAcceptIntegrationOperationsRequest(server string, integrationName IntegrationName, body AcceptIntegrationOperationsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAcceptIntegrationOperationsRequestWithBody(server, integrationName, "application/json", bodyReader)
+}
+
+// NewAcceptIntegrationOperationsRequestWithBody generates requests for AcceptIntegrationOperations with any type of body
+func NewAcceptIntegrationOperationsRequestWithBody(server string, integrationName IntegrationName, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s/accept", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewIntegrationAccessRequest calls the generic IntegrationAccess builder with application/json body
+func NewIntegrationAccessRequest(server string, integrationName IntegrationName, body IntegrationAccessJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewIntegrationAccessRequestWithBody(server, integrationName, "application/json", bodyReader)
+}
+
+// NewIntegrationAccessRequestWithBody generates requests for IntegrationAccess with any type of body
+func NewIntegrationAccessRequestWithBody(server string, integrationName IntegrationName, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s/access", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCheckIntegrationPolicyRequest calls the generic CheckIntegrationPolicy builder with application/json body
+func NewCheckIntegrationPolicyRequest(server string, integrationName IntegrationName, body CheckIntegrationPolicyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCheckIntegrationPolicyRequestWithBody(server, integrationName, "application/json", bodyReader)
+}
+
+// NewCheckIntegrationPolicyRequestWithBody generates requests for CheckIntegrationPolicy with any type of body
+func NewCheckIntegrationPolicyRequestWithBody(server string, integrationName IntegrationName, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s/policy-checks", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRefreshIntegrationRequest generates requests for RefreshIntegration
+func NewRefreshIntegrationRequest(server string, integrationName IntegrationName) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s/refresh", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCheckIntegrationToolRequest calls the generic CheckIntegrationTool builder with application/json body
+func NewCheckIntegrationToolRequest(server string, integrationName IntegrationName, body CheckIntegrationToolJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCheckIntegrationToolRequestWithBody(server, integrationName, "application/json", bodyReader)
+}
+
+// NewCheckIntegrationToolRequestWithBody generates requests for CheckIntegrationTool with any type of body
+func NewCheckIntegrationToolRequestWithBody(server string, integrationName IntegrationName, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s/tool-checks", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRunIntegrationToolRequest calls the generic RunIntegrationTool builder with application/json body
+func NewRunIntegrationToolRequest(server string, integrationName IntegrationName, body RunIntegrationToolJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRunIntegrationToolRequestWithBody(server, integrationName, "application/json", bodyReader)
+}
+
+// NewRunIntegrationToolRequestWithBody generates requests for RunIntegrationTool with any type of body
+func NewRunIntegrationToolRequestWithBody(server string, integrationName IntegrationName, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s/tool-runs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListIntegrationToolsRequest generates requests for ListIntegrationTools
+func NewListIntegrationToolsRequest(server string, integrationName IntegrationName) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s/tools", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteIntegrationToolRequest generates requests for DeleteIntegrationTool
+func NewDeleteIntegrationToolRequest(server string, integrationName IntegrationName, toolName string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "toolName", runtime.ParamLocationPath, toolName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s/tools/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetIntegrationToolRequest generates requests for GetIntegrationTool
+func NewGetIntegrationToolRequest(server string, integrationName IntegrationName, toolName string, params *GetIntegrationToolParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "toolName", runtime.ParamLocationPath, toolName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s/tools/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Version != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "version", runtime.ParamLocationQuery, *params.Version); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPutIntegrationToolRequest calls the generic PutIntegrationTool builder with application/json body
+func NewPutIntegrationToolRequest(server string, integrationName IntegrationName, toolName string, body PutIntegrationToolJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutIntegrationToolRequestWithBody(server, integrationName, toolName, "application/json", bodyReader)
+}
+
+// NewPutIntegrationToolRequestWithBody generates requests for PutIntegrationTool with any type of body
+func NewPutIntegrationToolRequestWithBody(server string, integrationName IntegrationName, toolName string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "integrationName", runtime.ParamLocationPath, integrationName)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "toolName", runtime.ParamLocationPath, toolName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/integrations/%s/tools/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListInvitationsRequest generates requests for ListInvitations
 func NewListInvitationsRequest(server string) (*http.Request, error) {
 	var err error
@@ -10611,6 +12588,55 @@ func NewGetContractRequest(server string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListPermissionRequestsRequest generates requests for ListPermissionRequests
+func NewListPermissionRequestsRequest(server string, params *ListPermissionRequestsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/permissions/requests")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.State != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "state", runtime.ParamLocationQuery, *params.State); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -12204,6 +14230,88 @@ func NewStopBackgroundTaskRequest(server string, sessionId SessionId, taskId str
 	return req, nil
 }
 
+// NewUnblockSessionIntegrationRequest generates requests for UnblockSessionIntegration
+func NewUnblockSessionIntegrationRequest(server string, sessionId SessionId, integration string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "sessionId", runtime.ParamLocationPath, sessionId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "integration", runtime.ParamLocationPath, integration)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/sessions/%s/blocks/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewBlockSessionIntegrationRequest generates requests for BlockSessionIntegration
+func NewBlockSessionIntegrationRequest(server string, sessionId SessionId, integration string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "sessionId", runtime.ParamLocationPath, sessionId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "integration", runtime.ParamLocationPath, integration)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/sessions/%s/blocks/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewCompactRequest calls the generic Compact builder with application/json body
 func NewCompactRequest(server string, sessionId SessionId, body CompactJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -12375,6 +14483,88 @@ func NewDropEgressRuleRequest(server string, sessionId SessionId, ruleName strin
 	}
 
 	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewResumeEgressRuleRequest generates requests for ResumeEgressRule
+func NewResumeEgressRuleRequest(server string, sessionId SessionId, ruleName string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "sessionId", runtime.ParamLocationPath, sessionId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "ruleName", runtime.ParamLocationPath, ruleName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/sessions/%s/egress/%s/pause", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPauseEgressRuleRequest generates requests for PauseEgressRule
+func NewPauseEgressRuleRequest(server string, sessionId SessionId, ruleName string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "sessionId", runtime.ParamLocationPath, sessionId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "ruleName", runtime.ParamLocationPath, ruleName)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/sessions/%s/egress/%s/pause", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -12994,6 +15184,94 @@ func NewGetLineageRequest(server string, sessionId SessionId) (*http.Request, er
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewGetSessionPermissionsRequest generates requests for GetSessionPermissions
+func NewGetSessionPermissionsRequest(server string, sessionId SessionId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "sessionId", runtime.ParamLocationPath, sessionId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/sessions/%s/permissions", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDecidePermissionRequestRequest calls the generic DecidePermissionRequest builder with application/json body
+func NewDecidePermissionRequestRequest(server string, sessionId SessionId, requestId string, body DecidePermissionRequestJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDecidePermissionRequestRequestWithBody(server, sessionId, requestId, "application/json", bodyReader)
+}
+
+// NewDecidePermissionRequestRequestWithBody generates requests for DecidePermissionRequest with any type of body
+func NewDecidePermissionRequestRequestWithBody(server string, sessionId SessionId, requestId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "sessionId", runtime.ParamLocationPath, sessionId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "requestId", runtime.ParamLocationPath, requestId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/sessions/%s/permissions/requests/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -14929,6 +17207,62 @@ type ClientWithResponsesInterface interface {
 	// GetInfrastructureItemWithResponse request
 	GetInfrastructureItemWithResponse(ctx context.Context, kind InfrastructureKind, id string, params *GetInfrastructureItemParams, reqEditors ...RequestEditorFn) (*GetInfrastructureItemResponse, error)
 
+	// ListIntegrationsWithResponse request
+	ListIntegrationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListIntegrationsResponse, error)
+
+	// DeleteIntegrationWithResponse request
+	DeleteIntegrationWithResponse(ctx context.Context, integrationName string, reqEditors ...RequestEditorFn) (*DeleteIntegrationResponse, error)
+
+	// GetIntegrationWithResponse request
+	GetIntegrationWithResponse(ctx context.Context, integrationName string, reqEditors ...RequestEditorFn) (*GetIntegrationResponse, error)
+
+	// PutIntegrationWithBodyWithResponse request with any body
+	PutIntegrationWithBodyWithResponse(ctx context.Context, integrationName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutIntegrationResponse, error)
+
+	PutIntegrationWithResponse(ctx context.Context, integrationName string, body PutIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*PutIntegrationResponse, error)
+
+	// AcceptIntegrationOperationsWithBodyWithResponse request with any body
+	AcceptIntegrationOperationsWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AcceptIntegrationOperationsResponse, error)
+
+	AcceptIntegrationOperationsWithResponse(ctx context.Context, integrationName IntegrationName, body AcceptIntegrationOperationsJSONRequestBody, reqEditors ...RequestEditorFn) (*AcceptIntegrationOperationsResponse, error)
+
+	// IntegrationAccessWithBodyWithResponse request with any body
+	IntegrationAccessWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*IntegrationAccessResponse, error)
+
+	IntegrationAccessWithResponse(ctx context.Context, integrationName IntegrationName, body IntegrationAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*IntegrationAccessResponse, error)
+
+	// CheckIntegrationPolicyWithBodyWithResponse request with any body
+	CheckIntegrationPolicyWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CheckIntegrationPolicyResponse, error)
+
+	CheckIntegrationPolicyWithResponse(ctx context.Context, integrationName IntegrationName, body CheckIntegrationPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*CheckIntegrationPolicyResponse, error)
+
+	// RefreshIntegrationWithResponse request
+	RefreshIntegrationWithResponse(ctx context.Context, integrationName IntegrationName, reqEditors ...RequestEditorFn) (*RefreshIntegrationResponse, error)
+
+	// CheckIntegrationToolWithBodyWithResponse request with any body
+	CheckIntegrationToolWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CheckIntegrationToolResponse, error)
+
+	CheckIntegrationToolWithResponse(ctx context.Context, integrationName IntegrationName, body CheckIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*CheckIntegrationToolResponse, error)
+
+	// RunIntegrationToolWithBodyWithResponse request with any body
+	RunIntegrationToolWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RunIntegrationToolResponse, error)
+
+	RunIntegrationToolWithResponse(ctx context.Context, integrationName IntegrationName, body RunIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*RunIntegrationToolResponse, error)
+
+	// ListIntegrationToolsWithResponse request
+	ListIntegrationToolsWithResponse(ctx context.Context, integrationName IntegrationName, reqEditors ...RequestEditorFn) (*ListIntegrationToolsResponse, error)
+
+	// DeleteIntegrationToolWithResponse request
+	DeleteIntegrationToolWithResponse(ctx context.Context, integrationName IntegrationName, toolName string, reqEditors ...RequestEditorFn) (*DeleteIntegrationToolResponse, error)
+
+	// GetIntegrationToolWithResponse request
+	GetIntegrationToolWithResponse(ctx context.Context, integrationName IntegrationName, toolName string, params *GetIntegrationToolParams, reqEditors ...RequestEditorFn) (*GetIntegrationToolResponse, error)
+
+	// PutIntegrationToolWithBodyWithResponse request with any body
+	PutIntegrationToolWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, toolName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutIntegrationToolResponse, error)
+
+	PutIntegrationToolWithResponse(ctx context.Context, integrationName IntegrationName, toolName string, body PutIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*PutIntegrationToolResponse, error)
+
 	// ListInvitationsWithResponse request
 	ListInvitationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListInvitationsResponse, error)
 
@@ -14995,6 +17329,9 @@ type ClientWithResponsesInterface interface {
 
 	// GetContractWithResponse request
 	GetContractWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetContractResponse, error)
+
+	// ListPermissionRequestsWithResponse request
+	ListPermissionRequestsWithResponse(ctx context.Context, params *ListPermissionRequestsParams, reqEditors ...RequestEditorFn) (*ListPermissionRequestsResponse, error)
 
 	// ListProfilesWithResponse request
 	ListProfilesWithResponse(ctx context.Context, params *ListProfilesParams, reqEditors ...RequestEditorFn) (*ListProfilesResponse, error)
@@ -15110,6 +17447,12 @@ type ClientWithResponsesInterface interface {
 	// StopBackgroundTaskWithResponse request
 	StopBackgroundTaskWithResponse(ctx context.Context, sessionId SessionId, taskId string, reqEditors ...RequestEditorFn) (*StopBackgroundTaskResponse, error)
 
+	// UnblockSessionIntegrationWithResponse request
+	UnblockSessionIntegrationWithResponse(ctx context.Context, sessionId SessionId, integration string, reqEditors ...RequestEditorFn) (*UnblockSessionIntegrationResponse, error)
+
+	// BlockSessionIntegrationWithResponse request
+	BlockSessionIntegrationWithResponse(ctx context.Context, sessionId SessionId, integration string, reqEditors ...RequestEditorFn) (*BlockSessionIntegrationResponse, error)
+
 	// CompactWithBodyWithResponse request with any body
 	CompactWithBodyWithResponse(ctx context.Context, sessionId SessionId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompactResponse, error)
 
@@ -15123,6 +17466,12 @@ type ClientWithResponsesInterface interface {
 
 	// DropEgressRuleWithResponse request
 	DropEgressRuleWithResponse(ctx context.Context, sessionId SessionId, ruleName string, reqEditors ...RequestEditorFn) (*DropEgressRuleResponse, error)
+
+	// ResumeEgressRuleWithResponse request
+	ResumeEgressRuleWithResponse(ctx context.Context, sessionId SessionId, ruleName string, reqEditors ...RequestEditorFn) (*ResumeEgressRuleResponse, error)
+
+	// PauseEgressRuleWithResponse request
+	PauseEgressRuleWithResponse(ctx context.Context, sessionId SessionId, ruleName string, reqEditors ...RequestEditorFn) (*PauseEgressRuleResponse, error)
 
 	// StreamEventsWithResponse request
 	StreamEventsWithResponse(ctx context.Context, sessionId SessionId, params *StreamEventsParams, reqEditors ...RequestEditorFn) (*StreamEventsResponse, error)
@@ -15163,6 +17512,14 @@ type ClientWithResponsesInterface interface {
 
 	// GetLineageWithResponse request
 	GetLineageWithResponse(ctx context.Context, sessionId SessionId, reqEditors ...RequestEditorFn) (*GetLineageResponse, error)
+
+	// GetSessionPermissionsWithResponse request
+	GetSessionPermissionsWithResponse(ctx context.Context, sessionId SessionId, reqEditors ...RequestEditorFn) (*GetSessionPermissionsResponse, error)
+
+	// DecidePermissionRequestWithBodyWithResponse request with any body
+	DecidePermissionRequestWithBodyWithResponse(ctx context.Context, sessionId SessionId, requestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DecidePermissionRequestResponse, error)
+
+	DecidePermissionRequestWithResponse(ctx context.Context, sessionId SessionId, requestId string, body DecidePermissionRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*DecidePermissionRequestResponse, error)
 
 	// CancelQueuedTurnWithResponse request
 	CancelQueuedTurnWithResponse(ctx context.Context, sessionId SessionId, turnId QueuedTurnId, reqEditors ...RequestEditorFn) (*CancelQueuedTurnResponse, error)
@@ -15970,6 +18327,364 @@ func (r GetInfrastructureItemResponse) StatusCode() int {
 	return 0
 }
 
+type ListIntegrationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IntegrationList
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+}
+
+// Status returns HTTPResponse.Status
+func (r ListIntegrationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListIntegrationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DeleteIntegrationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteIntegrationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteIntegrationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetIntegrationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IntegrationDetail
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIntegrationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIntegrationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PutIntegrationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IntegrationDetail
+	JSON400      *BadRequest
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+	JSON409      *Conflict
+}
+
+// Status returns HTTPResponse.Status
+func (r PutIntegrationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutIntegrationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AcceptIntegrationOperationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IntegrationDetail
+	JSON400      *BadRequest
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r AcceptIntegrationOperationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AcceptIntegrationOperationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type IntegrationAccessResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IntegrationAccess
+	JSON400      *BadRequest
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r IntegrationAccessResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r IntegrationAccessResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CheckIntegrationPolicyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		Items []PolicyCheck `json:"items"`
+	}
+	JSON400 *BadRequest
+	JSON401 *Unauthorized
+	JSON403 *Forbidden
+	JSON404 *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r CheckIntegrationPolicyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CheckIntegrationPolicyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RefreshIntegrationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IntegrationDetail
+	JSON400      *BadRequest
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r RefreshIntegrationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RefreshIntegrationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CheckIntegrationToolResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IntegrationToolCheck
+	JSON400      *BadRequest
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r CheckIntegrationToolResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CheckIntegrationToolResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RunIntegrationToolResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IntegrationToolRun
+	JSON400      *BadRequest
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r RunIntegrationToolResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RunIntegrationToolResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListIntegrationToolsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IntegrationToolList
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r ListIntegrationToolsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListIntegrationToolsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DeleteIntegrationToolResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteIntegrationToolResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteIntegrationToolResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetIntegrationToolResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IntegrationToolDetail
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIntegrationToolResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIntegrationToolResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PutIntegrationToolResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IntegrationToolDetail
+	JSON400      *BadRequest
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r PutIntegrationToolResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutIntegrationToolResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type ListInvitationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -16394,6 +19109,30 @@ func (r GetContractResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r GetContractResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListPermissionRequestsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PermissionRequestList
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+}
+
+// Status returns HTTPResponse.Status
+func (r ListPermissionRequestsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListPermissionRequestsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -17225,6 +19964,54 @@ func (r StopBackgroundTaskResponse) StatusCode() int {
 	return 0
 }
 
+type UnblockSessionIntegrationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r UnblockSessionIntegrationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UnblockSessionIntegrationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BlockSessionIntegrationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r BlockSessionIntegrationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BlockSessionIntegrationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type CompactResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -17325,6 +20112,56 @@ func (r DropEgressRuleResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r DropEgressRuleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ResumeEgressRuleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+	JSON409      *Conflict
+}
+
+// Status returns HTTPResponse.Status
+func (r ResumeEgressRuleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ResumeEgressRuleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PauseEgressRuleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+	JSON409      *Conflict
+}
+
+// Status returns HTTPResponse.Status
+func (r PauseEgressRuleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PauseEgressRuleResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -17639,6 +20476,58 @@ func (r GetLineageResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r GetLineageResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetSessionPermissionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SessionPermissions
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSessionPermissionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSessionPermissionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DecidePermissionRequestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PermissionRequest
+	JSON400      *BadRequest
+	JSON401      *Unauthorized
+	JSON403      *Forbidden
+	JSON404      *NotFound
+	JSON409      *Conflict
+}
+
+// Status returns HTTPResponse.Status
+func (r DecidePermissionRequestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DecidePermissionRequestResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -18971,6 +21860,188 @@ func (c *ClientWithResponses) GetInfrastructureItemWithResponse(ctx context.Cont
 	return ParseGetInfrastructureItemResponse(rsp)
 }
 
+// ListIntegrationsWithResponse request returning *ListIntegrationsResponse
+func (c *ClientWithResponses) ListIntegrationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListIntegrationsResponse, error) {
+	rsp, err := c.ListIntegrations(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListIntegrationsResponse(rsp)
+}
+
+// DeleteIntegrationWithResponse request returning *DeleteIntegrationResponse
+func (c *ClientWithResponses) DeleteIntegrationWithResponse(ctx context.Context, integrationName string, reqEditors ...RequestEditorFn) (*DeleteIntegrationResponse, error) {
+	rsp, err := c.DeleteIntegration(ctx, integrationName, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteIntegrationResponse(rsp)
+}
+
+// GetIntegrationWithResponse request returning *GetIntegrationResponse
+func (c *ClientWithResponses) GetIntegrationWithResponse(ctx context.Context, integrationName string, reqEditors ...RequestEditorFn) (*GetIntegrationResponse, error) {
+	rsp, err := c.GetIntegration(ctx, integrationName, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIntegrationResponse(rsp)
+}
+
+// PutIntegrationWithBodyWithResponse request with arbitrary body returning *PutIntegrationResponse
+func (c *ClientWithResponses) PutIntegrationWithBodyWithResponse(ctx context.Context, integrationName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutIntegrationResponse, error) {
+	rsp, err := c.PutIntegrationWithBody(ctx, integrationName, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutIntegrationResponse(rsp)
+}
+
+func (c *ClientWithResponses) PutIntegrationWithResponse(ctx context.Context, integrationName string, body PutIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*PutIntegrationResponse, error) {
+	rsp, err := c.PutIntegration(ctx, integrationName, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutIntegrationResponse(rsp)
+}
+
+// AcceptIntegrationOperationsWithBodyWithResponse request with arbitrary body returning *AcceptIntegrationOperationsResponse
+func (c *ClientWithResponses) AcceptIntegrationOperationsWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AcceptIntegrationOperationsResponse, error) {
+	rsp, err := c.AcceptIntegrationOperationsWithBody(ctx, integrationName, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAcceptIntegrationOperationsResponse(rsp)
+}
+
+func (c *ClientWithResponses) AcceptIntegrationOperationsWithResponse(ctx context.Context, integrationName IntegrationName, body AcceptIntegrationOperationsJSONRequestBody, reqEditors ...RequestEditorFn) (*AcceptIntegrationOperationsResponse, error) {
+	rsp, err := c.AcceptIntegrationOperations(ctx, integrationName, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAcceptIntegrationOperationsResponse(rsp)
+}
+
+// IntegrationAccessWithBodyWithResponse request with arbitrary body returning *IntegrationAccessResponse
+func (c *ClientWithResponses) IntegrationAccessWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*IntegrationAccessResponse, error) {
+	rsp, err := c.IntegrationAccessWithBody(ctx, integrationName, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIntegrationAccessResponse(rsp)
+}
+
+func (c *ClientWithResponses) IntegrationAccessWithResponse(ctx context.Context, integrationName IntegrationName, body IntegrationAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*IntegrationAccessResponse, error) {
+	rsp, err := c.IntegrationAccess(ctx, integrationName, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIntegrationAccessResponse(rsp)
+}
+
+// CheckIntegrationPolicyWithBodyWithResponse request with arbitrary body returning *CheckIntegrationPolicyResponse
+func (c *ClientWithResponses) CheckIntegrationPolicyWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CheckIntegrationPolicyResponse, error) {
+	rsp, err := c.CheckIntegrationPolicyWithBody(ctx, integrationName, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCheckIntegrationPolicyResponse(rsp)
+}
+
+func (c *ClientWithResponses) CheckIntegrationPolicyWithResponse(ctx context.Context, integrationName IntegrationName, body CheckIntegrationPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*CheckIntegrationPolicyResponse, error) {
+	rsp, err := c.CheckIntegrationPolicy(ctx, integrationName, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCheckIntegrationPolicyResponse(rsp)
+}
+
+// RefreshIntegrationWithResponse request returning *RefreshIntegrationResponse
+func (c *ClientWithResponses) RefreshIntegrationWithResponse(ctx context.Context, integrationName IntegrationName, reqEditors ...RequestEditorFn) (*RefreshIntegrationResponse, error) {
+	rsp, err := c.RefreshIntegration(ctx, integrationName, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefreshIntegrationResponse(rsp)
+}
+
+// CheckIntegrationToolWithBodyWithResponse request with arbitrary body returning *CheckIntegrationToolResponse
+func (c *ClientWithResponses) CheckIntegrationToolWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CheckIntegrationToolResponse, error) {
+	rsp, err := c.CheckIntegrationToolWithBody(ctx, integrationName, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCheckIntegrationToolResponse(rsp)
+}
+
+func (c *ClientWithResponses) CheckIntegrationToolWithResponse(ctx context.Context, integrationName IntegrationName, body CheckIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*CheckIntegrationToolResponse, error) {
+	rsp, err := c.CheckIntegrationTool(ctx, integrationName, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCheckIntegrationToolResponse(rsp)
+}
+
+// RunIntegrationToolWithBodyWithResponse request with arbitrary body returning *RunIntegrationToolResponse
+func (c *ClientWithResponses) RunIntegrationToolWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RunIntegrationToolResponse, error) {
+	rsp, err := c.RunIntegrationToolWithBody(ctx, integrationName, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRunIntegrationToolResponse(rsp)
+}
+
+func (c *ClientWithResponses) RunIntegrationToolWithResponse(ctx context.Context, integrationName IntegrationName, body RunIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*RunIntegrationToolResponse, error) {
+	rsp, err := c.RunIntegrationTool(ctx, integrationName, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRunIntegrationToolResponse(rsp)
+}
+
+// ListIntegrationToolsWithResponse request returning *ListIntegrationToolsResponse
+func (c *ClientWithResponses) ListIntegrationToolsWithResponse(ctx context.Context, integrationName IntegrationName, reqEditors ...RequestEditorFn) (*ListIntegrationToolsResponse, error) {
+	rsp, err := c.ListIntegrationTools(ctx, integrationName, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListIntegrationToolsResponse(rsp)
+}
+
+// DeleteIntegrationToolWithResponse request returning *DeleteIntegrationToolResponse
+func (c *ClientWithResponses) DeleteIntegrationToolWithResponse(ctx context.Context, integrationName IntegrationName, toolName string, reqEditors ...RequestEditorFn) (*DeleteIntegrationToolResponse, error) {
+	rsp, err := c.DeleteIntegrationTool(ctx, integrationName, toolName, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteIntegrationToolResponse(rsp)
+}
+
+// GetIntegrationToolWithResponse request returning *GetIntegrationToolResponse
+func (c *ClientWithResponses) GetIntegrationToolWithResponse(ctx context.Context, integrationName IntegrationName, toolName string, params *GetIntegrationToolParams, reqEditors ...RequestEditorFn) (*GetIntegrationToolResponse, error) {
+	rsp, err := c.GetIntegrationTool(ctx, integrationName, toolName, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIntegrationToolResponse(rsp)
+}
+
+// PutIntegrationToolWithBodyWithResponse request with arbitrary body returning *PutIntegrationToolResponse
+func (c *ClientWithResponses) PutIntegrationToolWithBodyWithResponse(ctx context.Context, integrationName IntegrationName, toolName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutIntegrationToolResponse, error) {
+	rsp, err := c.PutIntegrationToolWithBody(ctx, integrationName, toolName, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutIntegrationToolResponse(rsp)
+}
+
+func (c *ClientWithResponses) PutIntegrationToolWithResponse(ctx context.Context, integrationName IntegrationName, toolName string, body PutIntegrationToolJSONRequestBody, reqEditors ...RequestEditorFn) (*PutIntegrationToolResponse, error) {
+	rsp, err := c.PutIntegrationTool(ctx, integrationName, toolName, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutIntegrationToolResponse(rsp)
+}
+
 // ListInvitationsWithResponse request returning *ListInvitationsResponse
 func (c *ClientWithResponses) ListInvitationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListInvitationsResponse, error) {
 	rsp, err := c.ListInvitations(ctx, reqEditors...)
@@ -19186,6 +22257,15 @@ func (c *ClientWithResponses) GetContractWithResponse(ctx context.Context, reqEd
 		return nil, err
 	}
 	return ParseGetContractResponse(rsp)
+}
+
+// ListPermissionRequestsWithResponse request returning *ListPermissionRequestsResponse
+func (c *ClientWithResponses) ListPermissionRequestsWithResponse(ctx context.Context, params *ListPermissionRequestsParams, reqEditors ...RequestEditorFn) (*ListPermissionRequestsResponse, error) {
+	rsp, err := c.ListPermissionRequests(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListPermissionRequestsResponse(rsp)
 }
 
 // ListProfilesWithResponse request returning *ListProfilesResponse
@@ -19548,6 +22628,24 @@ func (c *ClientWithResponses) StopBackgroundTaskWithResponse(ctx context.Context
 	return ParseStopBackgroundTaskResponse(rsp)
 }
 
+// UnblockSessionIntegrationWithResponse request returning *UnblockSessionIntegrationResponse
+func (c *ClientWithResponses) UnblockSessionIntegrationWithResponse(ctx context.Context, sessionId SessionId, integration string, reqEditors ...RequestEditorFn) (*UnblockSessionIntegrationResponse, error) {
+	rsp, err := c.UnblockSessionIntegration(ctx, sessionId, integration, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUnblockSessionIntegrationResponse(rsp)
+}
+
+// BlockSessionIntegrationWithResponse request returning *BlockSessionIntegrationResponse
+func (c *ClientWithResponses) BlockSessionIntegrationWithResponse(ctx context.Context, sessionId SessionId, integration string, reqEditors ...RequestEditorFn) (*BlockSessionIntegrationResponse, error) {
+	rsp, err := c.BlockSessionIntegration(ctx, sessionId, integration, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBlockSessionIntegrationResponse(rsp)
+}
+
 // CompactWithBodyWithResponse request with arbitrary body returning *CompactResponse
 func (c *ClientWithResponses) CompactWithBodyWithResponse(ctx context.Context, sessionId SessionId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompactResponse, error) {
 	rsp, err := c.CompactWithBody(ctx, sessionId, contentType, body, reqEditors...)
@@ -19590,6 +22688,24 @@ func (c *ClientWithResponses) DropEgressRuleWithResponse(ctx context.Context, se
 		return nil, err
 	}
 	return ParseDropEgressRuleResponse(rsp)
+}
+
+// ResumeEgressRuleWithResponse request returning *ResumeEgressRuleResponse
+func (c *ClientWithResponses) ResumeEgressRuleWithResponse(ctx context.Context, sessionId SessionId, ruleName string, reqEditors ...RequestEditorFn) (*ResumeEgressRuleResponse, error) {
+	rsp, err := c.ResumeEgressRule(ctx, sessionId, ruleName, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseResumeEgressRuleResponse(rsp)
+}
+
+// PauseEgressRuleWithResponse request returning *PauseEgressRuleResponse
+func (c *ClientWithResponses) PauseEgressRuleWithResponse(ctx context.Context, sessionId SessionId, ruleName string, reqEditors ...RequestEditorFn) (*PauseEgressRuleResponse, error) {
+	rsp, err := c.PauseEgressRule(ctx, sessionId, ruleName, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePauseEgressRuleResponse(rsp)
 }
 
 // StreamEventsWithResponse request returning *StreamEventsResponse
@@ -19714,6 +22830,32 @@ func (c *ClientWithResponses) GetLineageWithResponse(ctx context.Context, sessio
 		return nil, err
 	}
 	return ParseGetLineageResponse(rsp)
+}
+
+// GetSessionPermissionsWithResponse request returning *GetSessionPermissionsResponse
+func (c *ClientWithResponses) GetSessionPermissionsWithResponse(ctx context.Context, sessionId SessionId, reqEditors ...RequestEditorFn) (*GetSessionPermissionsResponse, error) {
+	rsp, err := c.GetSessionPermissions(ctx, sessionId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSessionPermissionsResponse(rsp)
+}
+
+// DecidePermissionRequestWithBodyWithResponse request with arbitrary body returning *DecidePermissionRequestResponse
+func (c *ClientWithResponses) DecidePermissionRequestWithBodyWithResponse(ctx context.Context, sessionId SessionId, requestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DecidePermissionRequestResponse, error) {
+	rsp, err := c.DecidePermissionRequestWithBody(ctx, sessionId, requestId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDecidePermissionRequestResponse(rsp)
+}
+
+func (c *ClientWithResponses) DecidePermissionRequestWithResponse(ctx context.Context, sessionId SessionId, requestId string, body DecidePermissionRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*DecidePermissionRequestResponse, error) {
+	rsp, err := c.DecidePermissionRequest(ctx, sessionId, requestId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDecidePermissionRequestResponse(rsp)
 }
 
 // CancelQueuedTurnWithResponse request returning *CancelQueuedTurnResponse
@@ -21456,6 +24598,708 @@ func ParseGetInfrastructureItemResponse(rsp *http.Response) (*GetInfrastructureI
 	return response, nil
 }
 
+// ParseListIntegrationsResponse parses an HTTP response from a ListIntegrationsWithResponse call
+func ParseListIntegrationsResponse(rsp *http.Response) (*ListIntegrationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListIntegrationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteIntegrationResponse parses an HTTP response from a DeleteIntegrationWithResponse call
+func ParseDeleteIntegrationResponse(rsp *http.Response) (*DeleteIntegrationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteIntegrationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetIntegrationResponse parses an HTTP response from a GetIntegrationWithResponse call
+func ParseGetIntegrationResponse(rsp *http.Response) (*GetIntegrationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIntegrationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePutIntegrationResponse parses an HTTP response from a PutIntegrationWithResponse call
+func ParsePutIntegrationResponse(rsp *http.Response) (*PutIntegrationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutIntegrationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAcceptIntegrationOperationsResponse parses an HTTP response from a AcceptIntegrationOperationsWithResponse call
+func ParseAcceptIntegrationOperationsResponse(rsp *http.Response) (*AcceptIntegrationOperationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AcceptIntegrationOperationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseIntegrationAccessResponse parses an HTTP response from a IntegrationAccessWithResponse call
+func ParseIntegrationAccessResponse(rsp *http.Response) (*IntegrationAccessResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &IntegrationAccessResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationAccess
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCheckIntegrationPolicyResponse parses an HTTP response from a CheckIntegrationPolicyWithResponse call
+func ParseCheckIntegrationPolicyResponse(rsp *http.Response) (*CheckIntegrationPolicyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CheckIntegrationPolicyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Items []PolicyCheck `json:"items"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRefreshIntegrationResponse parses an HTTP response from a RefreshIntegrationWithResponse call
+func ParseRefreshIntegrationResponse(rsp *http.Response) (*RefreshIntegrationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RefreshIntegrationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCheckIntegrationToolResponse parses an HTTP response from a CheckIntegrationToolWithResponse call
+func ParseCheckIntegrationToolResponse(rsp *http.Response) (*CheckIntegrationToolResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CheckIntegrationToolResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationToolCheck
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRunIntegrationToolResponse parses an HTTP response from a RunIntegrationToolWithResponse call
+func ParseRunIntegrationToolResponse(rsp *http.Response) (*RunIntegrationToolResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RunIntegrationToolResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationToolRun
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListIntegrationToolsResponse parses an HTTP response from a ListIntegrationToolsWithResponse call
+func ParseListIntegrationToolsResponse(rsp *http.Response) (*ListIntegrationToolsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListIntegrationToolsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationToolList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteIntegrationToolResponse parses an HTTP response from a DeleteIntegrationToolWithResponse call
+func ParseDeleteIntegrationToolResponse(rsp *http.Response) (*DeleteIntegrationToolResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteIntegrationToolResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetIntegrationToolResponse parses an HTTP response from a GetIntegrationToolWithResponse call
+func ParseGetIntegrationToolResponse(rsp *http.Response) (*GetIntegrationToolResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIntegrationToolResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationToolDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePutIntegrationToolResponse parses an HTTP response from a PutIntegrationToolWithResponse call
+func ParsePutIntegrationToolResponse(rsp *http.Response) (*PutIntegrationToolResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutIntegrationToolResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationToolDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListInvitationsResponse parses an HTTP response from a ListInvitationsWithResponse call
 func ParseListInvitationsResponse(rsp *http.Response) (*ListInvitationsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -22260,6 +26104,46 @@ func ParseGetContractResponse(rsp *http.Response) (*GetContractResponse, error) 
 			return nil, err
 		}
 		response.YAML200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListPermissionRequestsResponse parses an HTTP response from a ListPermissionRequestsWithResponse call
+func ParseListPermissionRequestsResponse(rsp *http.Response) (*ListPermissionRequestsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListPermissionRequestsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PermissionRequestList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	}
 
@@ -23909,6 +27793,86 @@ func ParseStopBackgroundTaskResponse(rsp *http.Response) (*StopBackgroundTaskRes
 	return response, nil
 }
 
+// ParseUnblockSessionIntegrationResponse parses an HTTP response from a UnblockSessionIntegrationWithResponse call
+func ParseUnblockSessionIntegrationResponse(rsp *http.Response) (*UnblockSessionIntegrationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UnblockSessionIntegrationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBlockSessionIntegrationResponse parses an HTTP response from a BlockSessionIntegrationWithResponse call
+func ParseBlockSessionIntegrationResponse(rsp *http.Response) (*BlockSessionIntegrationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BlockSessionIntegrationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseCompactResponse parses an HTTP response from a CompactWithResponse call
 func ParseCompactResponse(rsp *http.Response) (*CompactResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -24089,6 +28053,100 @@ func ParseDropEgressRuleResponse(rsp *http.Response) (*DropEgressRuleResponse, e
 	}
 
 	response := &DropEgressRuleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseResumeEgressRuleResponse parses an HTTP response from a ResumeEgressRuleWithResponse call
+func ParseResumeEgressRuleResponse(rsp *http.Response) (*ResumeEgressRuleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ResumeEgressRuleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePauseEgressRuleResponse parses an HTTP response from a PauseEgressRuleWithResponse call
+func ParsePauseEgressRuleResponse(rsp *http.Response) (*PauseEgressRuleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PauseEgressRuleResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -24765,6 +28823,114 @@ func ParseGetLineageResponse(rsp *http.Response) (*GetLineageResponse, error) {
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetSessionPermissionsResponse parses an HTTP response from a GetSessionPermissionsWithResponse call
+func ParseGetSessionPermissionsResponse(rsp *http.Response) (*GetSessionPermissionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSessionPermissionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SessionPermissions
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDecidePermissionRequestResponse parses an HTTP response from a DecidePermissionRequestWithResponse call
+func ParseDecidePermissionRequestResponse(rsp *http.Response) (*DecidePermissionRequestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DecidePermissionRequestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PermissionRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	}
 

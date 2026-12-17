@@ -81,6 +81,48 @@ func (r *DeleteInfrastructureItemResponse) Raw() []byte { return r.Body }
 func (r *GetInfrastructureItemResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.
+func (r *ListIntegrationsResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *DeleteIntegrationResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *GetIntegrationResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *PutIntegrationResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *AcceptIntegrationOperationsResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *IntegrationAccessResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *CheckIntegrationPolicyResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *RefreshIntegrationResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *CheckIntegrationToolResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *RunIntegrationToolResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *ListIntegrationToolsResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *DeleteIntegrationToolResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *GetIntegrationToolResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *PutIntegrationToolResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
 func (r *ListInvitationsResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.
@@ -130,6 +172,9 @@ func (r *PutMcpConnectorUsersResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.
 func (r *GetContractResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *ListPermissionRequestsResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.
 func (r *ListProfilesResponse) Raw() []byte { return r.Body }
@@ -228,6 +273,12 @@ func (r *ListBackgroundTasksResponse) Raw() []byte { return r.Body }
 func (r *StopBackgroundTaskResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.
+func (r *UnblockSessionIntegrationResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *BlockSessionIntegrationResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
 func (r *CompactResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.
@@ -238,6 +289,12 @@ func (r *ListEgressRulesResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.
 func (r *DropEgressRuleResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *ResumeEgressRuleResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *PauseEgressRuleResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.
 func (r *StreamEventsResponse) Raw() []byte { return r.Body }
@@ -274,6 +331,12 @@ func (r *InterruptResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.
 func (r *GetLineageResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *GetSessionPermissionsResponse) Raw() []byte { return r.Body }
+
+// Raw is the body the answer was read from.
+func (r *DecidePermissionRequestResponse) Raw() []byte { return r.Body }
 
 // Raw is the body the answer was read from.
 func (r *CancelQueuedTurnResponse) Raw() []byte { return r.Body }

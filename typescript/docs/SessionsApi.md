@@ -4,28 +4,129 @@ All URIs are relative to *http://127.0.0.1:8140*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
+| [**acceptIntegrationOperations**](SessionsApi.md#acceptintegrationoperationsoperation) | **POST** /v1/integrations/{integrationName}/accept | Accept operations new to its API document |
 | [**archiveSession**](SessionsApi.md#archivesession) | **POST** /v1/sessions/{sessionId}/archive | Archive a session |
+| [**blockSessionIntegration**](SessionsApi.md#blocksessionintegration) | **PUT** /v1/sessions/{sessionId}/blocks/{integration} | Block the session\&#39;s changes through one integration, at once |
+| [**checkIntegrationPolicy**](SessionsApi.md#checkintegrationpolicyoperation) | **POST** /v1/integrations/{integrationName}/policy-checks | What a policy says of requests, and which grant decides, sending nothing |
+| [**checkIntegrationTool**](SessionsApi.md#checkintegrationtooloperation) | **POST** /v1/integrations/{integrationName}/tool-checks | What a tool\&#39;s source says of itself, reviewed, without saving it |
 | [**createSession**](SessionsApi.md#createsession) | **PUT** /v1/sessions/{sessionId} | Start a session under an id the caller chose |
 | [**createSessionToken**](SessionsApi.md#createsessiontoken) | **POST** /v1/sessions/{sessionId}/tokens | A token a browser talks to this session with |
+| [**decidePermissionRequest**](SessionsApi.md#decidepermissionrequest) | **POST** /v1/sessions/{sessionId}/permissions/requests/{requestId} | Approve or deny what the session\&#39;s agent asked for |
+| [**deleteIntegration**](SessionsApi.md#deleteintegration) | **DELETE** /v1/integrations/{integrationName} | Remove an integration |
+| [**deleteIntegrationTool**](SessionsApi.md#deleteintegrationtool) | **DELETE** /v1/integrations/{integrationName}/tools/{toolName} | Remove a tool, every version of it |
 | [**deleteSession**](SessionsApi.md#deletesession) | **DELETE** /v1/sessions/{sessionId} | Delete a session, its sandbox, its disk and its transcript |
 | [**forkSession**](SessionsApi.md#forksession) | **POST** /v1/sessions/{sessionId}/fork | Start a new session from this one\&#39;s conversation, up to an event |
 | [**getActivity**](SessionsApi.md#getactivity) | **GET** /v1/activity/{activityId} | One request a session sent through a broker, and its answer, whole |
 | [**getActivityBody**](SessionsApi.md#getactivitybody) | **GET** /v1/activity/{activityId}/body | An entry\&#39;s bodies, fetched from the runner that keeps them |
 | [**getAvailableRunners**](SessionsApi.md#getavailablerunners) | **GET** /v1/available-runners | Whether a new session\&#39;s sandbox has somewhere to run |
+| [**getIntegration**](SessionsApi.md#getintegration) | **GET** /v1/integrations/{integrationName} | An integration as declared, and every operation of its catalogue |
+| [**getIntegrationTool**](SessionsApi.md#getintegrationtool) | **GET** /v1/integrations/{integrationName}/tools/{toolName} | A tool, its source and review, and its versions |
 | [**getLineage**](SessionsApi.md#getlineage) | **GET** /v1/sessions/{sessionId}/lineage | The tree this session belongs to |
 | [**getSecurityReport**](SessionsApi.md#getsecurityreport) | **GET** /v1/security | What went wrong in the sessions, over a window |
 | [**getSession**](SessionsApi.md#getsession) | **GET** /v1/sessions/{sessionId} | A session |
+| [**getSessionPermissions**](SessionsApi.md#getsessionpermissions) | **GET** /v1/sessions/{sessionId}/permissions | The policy attached to the session\&#39;s principal |
 | [**getSessionShares**](SessionsApi.md#getsessionshares) | **GET** /v1/sessions/{sessionId}/shares | Whom the session is shared with |
+| [**integrationAccess**](SessionsApi.md#integrationaccessoperation) | **POST** /v1/integrations/{integrationName}/access | What a principal can actually do on it |
 | [**listActivity**](SessionsApi.md#listactivity) | **GET** /v1/activity | What sessions did through their brokers, newest first |
+| [**listIntegrationTools**](SessionsApi.md#listintegrationtools) | **GET** /v1/integrations/{integrationName}/tools | The tools an admin wrote for an integration |
+| [**listIntegrations**](SessionsApi.md#listintegrations) | **GET** /v1/integrations | The integrations a policy speaks of, and their operations by effect |
+| [**listPermissionRequests**](SessionsApi.md#listpermissionrequests) | **GET** /v1/permissions/requests | What agents asked for, the pending first |
 | [**listSessions**](SessionsApi.md#listsessions) | **GET** /v1/sessions | The account\&#39;s sessions, newest activity first |
+| [**putIntegration**](SessionsApi.md#putintegration) | **PUT** /v1/integrations/{integrationName} | Declare an integration, or change its declaration |
+| [**putIntegrationTool**](SessionsApi.md#putintegrationtool) | **PUT** /v1/integrations/{integrationName}/tools/{toolName} | Save a tool, as its next version |
 | [**putSessionShares**](SessionsApi.md#putsessionshares) | **PUT** /v1/sessions/{sessionId}/shares | Share the session with these people, and no others |
+| [**refreshIntegration**](SessionsApi.md#refreshintegration) | **POST** /v1/integrations/{integrationName}/refresh | Fetch its API document again |
 | [**restoreSession**](SessionsApi.md#restoresession) | **POST** /v1/sessions/{sessionId}/restore | Bring an archived session back |
+| [**runIntegrationTool**](SessionsApi.md#runintegrationtooloperation) | **POST** /v1/integrations/{integrationName}/tool-runs | Try a tool\&#39;s source with an input |
 | [**searchSessions**](SessionsApi.md#searchsessions) | **GET** /v1/search | The sessions whose transcripts say something, newest activity first |
 | [**sleepSession**](SessionsApi.md#sleepsession) | **POST** /v1/sessions/{sessionId}/sleep | Release a session\&#39;s sandbox now, keeping its disk |
 | [**startSession**](SessionsApi.md#startsession) | **POST** /v1/sessions | Start a session |
+| [**unblockSessionIntegration**](SessionsApi.md#unblocksessionintegration) | **DELETE** /v1/sessions/{sessionId}/blocks/{integration} | Lift a block, at once |
 | [**updateSession**](SessionsApi.md#updatesession) | **PATCH** /v1/sessions/{sessionId} | Retitle, relabel, or reconfigure a session |
 | [**wakeSession**](SessionsApi.md#wakesession) | **POST** /v1/sessions/{sessionId}/wake | Give a sleeping session a sandbox again, without a turn |
 
+
+
+## acceptIntegrationOperations
+
+> IntegrationDetail acceptIntegrationOperations(integrationName, acceptIntegrationOperationsRequest)
+
+Accept operations new to its API document
+
+PROTOTYPE. Accepted, an operation is decided by policies like the others. &#x60;all&#x60; accepts every one waiting and forgets those the document has no more. Requires an admin, with &#x60;brokers.write&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { AcceptIntegrationOperationsOperationRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+    // AcceptIntegrationOperationsRequest
+    acceptIntegrationOperationsRequest: ...,
+  } satisfies AcceptIntegrationOperationsOperationRequest;
+
+  try {
+    const data = await api.acceptIntegrationOperations(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+| **acceptIntegrationOperationsRequest** | [AcceptIntegrationOperationsRequest](AcceptIntegrationOperationsRequest.md) |  | |
+
+### Return type
+
+[**IntegrationDetail**](IntegrationDetail.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Accepted. |  -  |
+| **400** | The request is not one this contract describes, or not one that makes sense. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
 ## archiveSession
@@ -103,6 +204,251 @@ example().catch(console.error);
 | **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
 | **404** | Nothing by that id. |  -  |
 | **409** | Not in the state this needs (&#x60;conflict&#x60;), a different spec under an id already used (&#x60;spec_conflict&#x60;), or still used by something (&#x60;in_use&#x60;).  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## blockSessionIntegration
+
+> blockSessionIntegration(sessionId, integration)
+
+Block the session\&#39;s changes through one integration, at once
+
+PROTOTYPE. From its next request, the session\&#39;s agent reads through the integration and does nothing else: change, publish and administer are denied whatever its policy, what was granted and what was approved say — a git push is rejected with the reason, and who blocked it. The session goes on as it is, its harness untouched. Its policy says who blocked it and when (&#x60;blocked&#x60;), until it is lifted (&#x60;DELETE&#x60;). Kept in the activity. An admin\&#39;s alone: a person holding &#x60;profiles.write&#x60;; anyone else is refused (&#x60;403&#x60;). 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { BlockSessionIntegrationRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    sessionId: sessionId_example,
+    // string | The integration\'s name, one the session\'s policy has.
+    integration: integration_example,
+  } satisfies BlockSessionIntegrationRequest;
+
+  try {
+    const data = await api.blockSessionIntegration(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **sessionId** | `string` |  | [Defaults to `undefined`] |
+| **integration** | `string` | The integration\&#39;s name, one the session\&#39;s policy has. | [Defaults to `undefined`] |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Blocked; blocking again changes nothing, and keeps who blocked it first. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## checkIntegrationPolicy
+
+> CheckIntegrationPolicy200Response checkIntegrationPolicy(integrationName, checkIntegrationPolicyRequest)
+
+What a policy says of requests, and which grant decides, sending nothing
+
+PROTOTYPE. A parent the request\&#39;s path does not say is asked of the integration\&#39;s API, as the broker would. Requires &#x60;profiles.write&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { CheckIntegrationPolicyOperationRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+    // CheckIntegrationPolicyRequest
+    checkIntegrationPolicyRequest: ...,
+  } satisfies CheckIntegrationPolicyOperationRequest;
+
+  try {
+    const data = await api.checkIntegrationPolicy(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+| **checkIntegrationPolicyRequest** | [CheckIntegrationPolicyRequest](CheckIntegrationPolicyRequest.md) |  | |
+
+### Return type
+
+[**CheckIntegrationPolicy200Response**](CheckIntegrationPolicy200Response.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Each request\&#39;s decision. |  -  |
+| **400** | The request is not one this contract describes, or not one that makes sense. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## checkIntegrationTool
+
+> IntegrationToolCheck checkIntegrationTool(integrationName, checkIntegrationToolRequest)
+
+What a tool\&#39;s source says of itself, reviewed, without saving it
+
+PROTOTYPE. Requires an admin, with &#x60;brokers.write&#x60;: checking a source runs it. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { CheckIntegrationToolOperationRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+    // CheckIntegrationToolRequest
+    checkIntegrationToolRequest: ...,
+  } satisfies CheckIntegrationToolOperationRequest;
+
+  try {
+    const data = await api.checkIntegrationTool(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+| **checkIntegrationToolRequest** | [CheckIntegrationToolRequest](CheckIntegrationToolRequest.md) |  | |
+
+### Return type
+
+[**IntegrationToolCheck**](IntegrationToolCheck.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Its check. |  -  |
+| **400** | The request is not one this contract describes, or not one that makes sense. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
@@ -269,6 +615,251 @@ example().catch(console.error);
 |-------------|-------------|------------------|
 | **201** | The token. |  * Cache-Control - &#x60;no-store&#x60;: the body is a credential. <br>  |
 | **400** | The request is not one this contract describes, or not one that makes sense. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## decidePermissionRequest
+
+> PermissionRequest decidePermissionRequest(sessionId, requestId, permissionDecision)
+
+Approve or deny what the session\&#39;s agent asked for
+
+PROTOTYPE. Its person or an admin decides, once. Requires &#x60;sessions.write&#x60;, over the session, and a person signed in to a UI: a session, a key or a token is refused (&#x60;403&#x60;). An &#x60;extension&#x60; — which widens the policy past its profile — is decided only by a person holding &#x60;profiles.write&#x60;; an &#x60;approval&#x60; of one request, by the session\&#39;s person too. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { DecidePermissionRequestRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    sessionId: sessionId_example,
+    // string
+    requestId: requestId_example,
+    // PermissionDecision
+    permissionDecision: ...,
+  } satisfies DecidePermissionRequestRequest;
+
+  try {
+    const data = await api.decidePermissionRequest(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **sessionId** | `string` |  | [Defaults to `undefined`] |
+| **requestId** | `string` |  | [Defaults to `undefined`] |
+| **permissionDecision** | [PermissionDecision](PermissionDecision.md) |  | |
+
+### Return type
+
+[**PermissionRequest**](PermissionRequest.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Decided. |  -  |
+| **400** | The request is not one this contract describes, or not one that makes sense. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+| **409** | Not in the state this needs (&#x60;conflict&#x60;), a different spec under an id already used (&#x60;spec_conflict&#x60;), or still used by something (&#x60;in_use&#x60;).  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## deleteIntegration
+
+> deleteIntegration(integrationName)
+
+Remove an integration
+
+PROTOTYPE. Requires an admin, with &#x60;brokers.write&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { DeleteIntegrationRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+  } satisfies DeleteIntegrationRequest;
+
+  try {
+    const data = await api.deleteIntegration(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Removed. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## deleteIntegrationTool
+
+> deleteIntegrationTool(integrationName, toolName)
+
+Remove a tool, every version of it
+
+PROTOTYPE. Requires an admin, with &#x60;brokers.write&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { DeleteIntegrationToolRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+    // string
+    toolName: toolName_example,
+  } satisfies DeleteIntegrationToolRequest;
+
+  try {
+    const data = await api.deleteIntegrationTool(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+| **toolName** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Removed. |  -  |
 | **401** | No key, or not a working one — one answer for every cause. |  -  |
 | **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
 | **404** | Nothing by that id. |  -  |
@@ -672,6 +1263,168 @@ This endpoint does not need any parameter.
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## getIntegration
+
+> IntegrationDetail getIntegration(integrationName)
+
+An integration as declared, and every operation of its catalogue
+
+PROTOTYPE. Its declaration, whether its credential is set (never the credential), and each operation of its API with the effect it was classified into, by a rule or by a person\&#39;s review. Requires &#x60;sessions.read&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { GetIntegrationRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+  } satisfies GetIntegrationRequest;
+
+  try {
+    const data = await api.getIntegration(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**IntegrationDetail**](IntegrationDetail.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The integration. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## getIntegrationTool
+
+> IntegrationToolDetail getIntegrationTool(integrationName, toolName, version)
+
+A tool, its source and review, and its versions
+
+PROTOTYPE. Requires &#x60;sessions.read&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { GetIntegrationToolRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+    // string
+    toolName: toolName_example,
+    // number | One of its versions; its latest when left out. (optional)
+    version: 56,
+  } satisfies GetIntegrationToolRequest;
+
+  try {
+    const data = await api.getIntegrationTool(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+| **toolName** | `string` |  | [Defaults to `undefined`] |
+| **version** | `number` | One of its versions; its latest when left out. | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**IntegrationToolDetail**](IntegrationToolDetail.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The tool. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## getLineage
 
 > Lineage getLineage(sessionId)
@@ -905,6 +1658,84 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## getSessionPermissions
+
+> SessionPermissions getSessionPermissions(sessionId)
+
+The policy attached to the session\&#39;s principal
+
+PROTOTYPE. A session is its agent\&#39;s principal: what it may do through each integration — its profile\&#39;s policy, what the session overrides, and what people granted it since — and the requests it made. Requires &#x60;sessions.read&#x60;, over the session. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { GetSessionPermissionsRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    sessionId: sessionId_example,
+  } satisfies GetSessionPermissionsRequest;
+
+  try {
+    const data = await api.getSessionPermissions(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **sessionId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**SessionPermissions**](SessionPermissions.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Its permissions. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## getSessionShares
 
 > SessionShares getSessionShares(sessionId)
@@ -983,13 +1814,95 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## integrationAccess
+
+> IntegrationAccess integrationAccess(integrationName, integrationAccessRequest)
+
+What a principal can actually do on it
+
+PROTOTYPE. For a policy as it is being written, or a session — its profile\&#39;s policy and what people granted it since. Requires &#x60;sessions.read&#x60;; a session\&#39;s, over that session; a policy being written, &#x60;profiles.write&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { IntegrationAccessOperationRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+    // IntegrationAccessRequest
+    integrationAccessRequest: ...,
+  } satisfies IntegrationAccessOperationRequest;
+
+  try {
+    const data = await api.integrationAccess(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+| **integrationAccessRequest** | [IntegrationAccessRequest](IntegrationAccessRequest.md) |  | |
+
+### Return type
+
+[**IntegrationAccess**](IntegrationAccess.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Its access. |  -  |
+| **400** | The request is not one this contract describes, or not one that makes sense. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## listActivity
 
 > ActivityPage listActivity(limit, cursor, session, broker, kind, incidents, since)
 
 What sessions did through their brokers, newest first
 
-Every request a session\&#39;s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\&#39;s tool called, a &#x60;git push&#x60; and the refs it moved, a request through an http broker, a host opened through &#x60;egress&#x60;, a tunnel, a session or an image asked for. Kept a while (&#x60;--activity-kept&#x60;, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\&#39;s feed, which this server reads — that record is the entry, through any broker: this server\&#39;s own, a shared one the daemon dials, one a person\&#39;s own program serves (&#x60;kind: gateway&#x60;, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The &#x60;llm&#x60; broker\&#39;s calls are here as any broker\&#39;s: each a call its harness made to the model from the session\&#39;s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\&#39;s API with a platform token: &#x60;kind: api&#x60;, &#x60;actor: platform&#x60;, no session\&#39;s and nobody\&#39;s — an admin\&#39;s to read.  And every program a session\&#39;s machine ran, as its kernel recorded it before it ran (&#x60;kind: exec&#x60;): through no broker, and many for each command a harness runs, so listed only when asked for, with &#x60;kind&#x3D;exec&#x60;.  And what a session\&#39;s sandbox tried to reach and was refused (&#x60;kind: refused&#x60;): a name no egress rule allows (&#x60;action: resolve&#x60;, &#x60;target&#x60; the name, &#x60;error&#x60; why), or an address that is not open (&#x60;action: connect tcp&#x60;, &#x60;target&#x60; its address and port). Read from each running sandbox\&#39;s report every half a minute, so one entry stands for every time it was refused since it was last read (&#x60;hits&#x60;); what a sandbox is refused just before it sleeps may not be read.  With &#x60;incidents&#x3D;true&#x60;, only what did not go as asked: what was refused, and every request that failed — answered &#x60;4xx&#x60; or &#x60;5xx&#x60;, with an error, or ended by the gateway any way but &#x60;ok&#x60;.  A summary of each, the newest first; &#x60;GET /v1/activity/{activityId}&#x60; is one whole. A member reads their own sessions\&#39;; an admin, everyone\&#39;s. 
+Every request a session\&#39;s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\&#39;s tool called, a &#x60;git push&#x60; and the refs it moved, a request through an http broker, a host opened through &#x60;egress&#x60;, a tunnel, a session or an image asked for. Kept a while (&#x60;--activity-kept&#x60;, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\&#39;s feed, which this server reads — that record is the entry, through any broker: this server\&#39;s own, a shared one the daemon dials, one a person\&#39;s own program serves (&#x60;kind: gateway&#x60;, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The &#x60;llm&#x60; broker\&#39;s calls are here as any broker\&#39;s: each a call its harness made to the model from the session\&#39;s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\&#39;s API with a platform token: &#x60;kind: api&#x60;, &#x60;actor: platform&#x60;, no session\&#39;s and nobody\&#39;s — an admin\&#39;s to read. And what an admin did to a session while it ran — an egress rule paused or resumed, an integration blocked or unblocked —, the session\&#39;s, &#x60;kind: api&#x60; with no &#x60;actor&#x60;: its &#x60;action&#x60; says who did what.  And every program a session\&#39;s machine ran, as its kernel recorded it before it ran (&#x60;kind: exec&#x60;): through no broker, and many for each command a harness runs, so listed only when asked for, with &#x60;kind&#x3D;exec&#x60;.  And what a session\&#39;s sandbox tried to reach and was refused (&#x60;kind: refused&#x60;): a name no egress rule allows (&#x60;action: resolve&#x60;, &#x60;target&#x60; the name, &#x60;error&#x60; why), or an address that is not open (&#x60;action: connect tcp&#x60;, &#x60;target&#x60; its address and port). Read from each running sandbox\&#39;s report every half a minute, so one entry stands for every time it was refused since it was last read (&#x60;hits&#x60;); what a sandbox is refused just before it sleeps may not be read.  With &#x60;incidents&#x3D;true&#x60;, only what did not go as asked: what was refused, and every request that failed — answered &#x60;4xx&#x60; or &#x60;5xx&#x60;, with an error, or ended by the gateway any way but &#x60;ok&#x60;.  A summary of each, the newest first; &#x60;GET /v1/activity/{activityId}&#x60; is one whole. A member reads their own sessions\&#39;; an admin, everyone\&#39;s. 
 
 ### Example
 
@@ -1076,6 +1989,230 @@ example().catch(console.error);
 | **401** | No key, or not a working one — one answer for every cause. |  -  |
 | **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
 | **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## listIntegrationTools
+
+> IntegrationToolList listIntegrationTools(integrationName)
+
+The tools an admin wrote for an integration
+
+PROTOTYPE. Each tool is a short JavaScript function the server runs in a sandbox, served to a session as one of the tools of an MCP server named for the integration. Its calls of the API go through the integration\&#39;s broker, which adds the credential. Requires &#x60;sessions.read&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { ListIntegrationToolsRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+  } satisfies ListIntegrationToolsRequest;
+
+  try {
+    const data = await api.listIntegrationTools(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**IntegrationToolList**](IntegrationToolList.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Its tools. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## listIntegrations
+
+> IntegrationList listIntegrations()
+
+The integrations a policy speaks of, and their operations by effect
+
+PROTOTYPE. Each integration\&#39;s operations, classified into four effects from its OpenAPI document: read, change, publish, administer. Requires &#x60;sessions.read&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { ListIntegrationsRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  try {
+    const data = await api.listIntegrations();
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**IntegrationList**](IntegrationList.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The integrations. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## listPermissionRequests
+
+> PermissionRequestList listPermissionRequests(state)
+
+What agents asked for, the pending first
+
+PROTOTYPE. A member reads their own sessions\&#39;; an admin, everyone\&#39;s. Requires &#x60;sessions.read&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { ListPermissionRequestsRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // PermissionRequestState (optional)
+    state: ...,
+  } satisfies ListPermissionRequestsRequest;
+
+  try {
+    const data = await api.listPermissionRequests(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **state** | `PermissionRequestState` |  | [Optional] [Defaults to `undefined`] [Enum: pending, approved, denied, used] |
+
+### Return type
+
+[**PermissionRequestList**](PermissionRequestList.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The requests. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
@@ -1195,6 +2332,174 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## putIntegration
+
+> IntegrationDetail putIntegration(integrationName, integrationWrite)
+
+Declare an integration, or change its declaration
+
+PROTOTYPE. An operator declares a system the agents may reach: where it is, the document describing its API (OpenAPI 3, Swagger 2 or a Google Discovery document, fetched from &#x60;spec.url&#x60; or sent as &#x60;specDocument&#x60;), how a request names the resource it acts on, and the credential the server adds — which no agent ever holds. Every operation is classified as it is saved; &#x60;overrides&#x60; are the review. A &#x60;secret&#x60; left out keeps the one set. Requires an admin, with &#x60;brokers.write&#x60;. A name a declared broker has is refused (&#x60;409&#x60;); one of the built-in brokers\&#39; (&#x60;llm&#x60;, &#x60;egress&#x60;, &#x60;tunnels&#x60;, &#x60;sessions&#x60;, …) or beginning &#x60;mcp-&#x60;, &#x60;400&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { PutIntegrationRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+    // IntegrationWrite
+    integrationWrite: ...,
+  } satisfies PutIntegrationRequest;
+
+  try {
+    const data = await api.putIntegration(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+| **integrationWrite** | [IntegrationWrite](IntegrationWrite.md) |  | |
+
+### Return type
+
+[**IntegrationDetail**](IntegrationDetail.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Declared. |  -  |
+| **400** | The request is not one this contract describes, or not one that makes sense. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+| **409** | Not in the state this needs (&#x60;conflict&#x60;), a different spec under an id already used (&#x60;spec_conflict&#x60;), or still used by something (&#x60;in_use&#x60;).  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## putIntegrationTool
+
+> IntegrationToolDetail putIntegrationTool(integrationName, toolName, integrationToolWrite)
+
+Save a tool, as its next version
+
+PROTOTYPE. Refused (&#x60;400&#x60;, with the line) when the source is not a tool. Nothing changes when it is the latest version again; a version is never changed, and going back is saving an old one. Requires an admin, with &#x60;brokers.write&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { PutIntegrationToolRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+    // string
+    toolName: toolName_example,
+    // IntegrationToolWrite
+    integrationToolWrite: ...,
+  } satisfies PutIntegrationToolRequest;
+
+  try {
+    const data = await api.putIntegrationTool(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+| **toolName** | `string` |  | [Defaults to `undefined`] |
+| **integrationToolWrite** | [IntegrationToolWrite](IntegrationToolWrite.md) |  | |
+
+### Return type
+
+[**IntegrationToolDetail**](IntegrationToolDetail.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Saved. |  -  |
+| **400** | The request is not one this contract describes, or not one that makes sense. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## putSessionShares
 
 > SessionShares putSessionShares(sessionId, sessionShares)
@@ -1277,6 +2582,85 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## refreshIntegration
+
+> IntegrationDetail refreshIntegration(integrationName)
+
+Fetch its API document again
+
+PROTOTYPE. What the document added is blocked until a person accepts it; what it lost is listed. Requires an admin, with &#x60;brokers.write&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { RefreshIntegrationRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+  } satisfies RefreshIntegrationRequest;
+
+  try {
+    const data = await api.refreshIntegration(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**IntegrationDetail**](IntegrationDetail.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Fetched. |  -  |
+| **400** | The request is not one this contract describes, or not one that makes sense. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## restoreSession
 
 > Session restoreSession(sessionId)
@@ -1346,6 +2730,88 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Restored, asleep until spoken to. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## runIntegrationTool
+
+> IntegrationToolRun runIntegrationTool(integrationName, runIntegrationToolRequest)
+
+Try a tool\&#39;s source with an input
+
+PROTOTYPE. Runs it as a session would, with the integration\&#39;s credential, and no policy but the tool\&#39;s own: its declared calls and its effect. Unless &#x60;live&#x60;, a call that changes anything is not sent, and is shown as what would have been sent. Requires an admin, with &#x60;brokers.write&#x60;. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { RunIntegrationToolOperationRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    integrationName: integrationName_example,
+    // RunIntegrationToolRequest
+    runIntegrationToolRequest: ...,
+  } satisfies RunIntegrationToolOperationRequest;
+
+  try {
+    const data = await api.runIntegrationTool(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **integrationName** | `string` |  | [Defaults to `undefined`] |
+| **runIntegrationToolRequest** | [RunIntegrationToolRequest](RunIntegrationToolRequest.md) |  | |
+
+### Return type
+
+[**IntegrationToolRun**](IntegrationToolRun.md)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The run. |  -  |
+| **400** | The request is not one this contract describes, or not one that makes sense. |  -  |
 | **401** | No key, or not a working one — one answer for every cause. |  -  |
 | **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
 | **404** | Nothing by that id. |  -  |
@@ -1599,6 +3065,87 @@ example().catch(console.error);
 | **502** | Somebody else\&#39;s server answered badly, or not at all (&#x60;provider_error&#x60;, &#x60;upstream_error&#x60;). |  -  |
 | **503** | No sandbox can be made now (&#x60;capacity_exceeded&#x60;) or the account is at its quota (&#x60;quota_exceeded&#x60;). The one status that says: try again.  |  -  |
 | **507** | The workspace\&#39;s disk budget is full (&#x60;quota_exceeded&#x60;): the disks of its sessions, each counted at its full size, leave no room for this one\&#39;s. The message says the budget, what is held of it and what was asked (&#x60;GET /v1/quota&#x60;). Not a status to try again on: a disk is given back when its session is deleted, and not by waiting.  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## unblockSessionIntegration
+
+> unblockSessionIntegration(sessionId, integration)
+
+Lift a block, at once
+
+PROTOTYPE. Its policy decides again, as it did before it was blocked. Kept in the activity. An admin\&#39;s alone, as blocking is. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SessionsApi,
+} from '@runyard-ai/runyard-sdk';
+import type { UnblockSessionIntegrationRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SessionsApi(config);
+
+  const body = {
+    // string
+    sessionId: sessionId_example,
+    // string | The integration\'s name, one the session\'s policy has.
+    integration: integration_example,
+  } satisfies UnblockSessionIntegrationRequest;
+
+  try {
+    const data = await api.unblockSessionIntegration(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **sessionId** | `string` |  | [Defaults to `undefined`] |
+| **integration** | `string` | The integration\&#39;s name, one the session\&#39;s policy has. | [Defaults to `undefined`] |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Not blocked. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

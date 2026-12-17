@@ -131,6 +131,17 @@ export interface ListTunnelsRequest {
     sessionId: string;
 }
 
+export interface PauseEgressRuleRequest {
+    /**
+     * 
+     */
+    sessionId: string;
+    /**
+     * The rule's `name`.
+     */
+    ruleName: string;
+}
+
 export interface ReadFileRequest {
     /**
      * 
@@ -140,6 +151,17 @@ export interface ReadFileRequest {
      * Absolute, or relative to the session's working directory. Never outside the session's disk.
      */
     path: string;
+}
+
+export interface ResumeEgressRuleRequest {
+    /**
+     * 
+     */
+    sessionId: string;
+    /**
+     * The rule's `name`.
+     */
+    ruleName: string;
 }
 
 export interface WriteFileRequest {
@@ -385,6 +407,32 @@ export interface SandboxApiInterface {
     listTunnels(requestParameters: ListTunnelsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ListTunnels200Response>;
 
     /**
+     * Creates request options for pauseEgressRule without sending the request
+     * @param {string} sessionId 
+     * @param {string} ruleName The rule\&#39;s &#x60;name&#x60;.
+     * @throws {RequiredError}
+     * @memberof SandboxApiInterface
+     */
+    pauseEgressRuleRequestOpts(requestParameters: PauseEgressRuleRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * The rule is kept, as it was written, and opens nothing: its names no longer resolve and the addresses they were pinned to are closed, from the next connection — one already open goes on until it ends. Neither the session nor its egress broker opens what it opened again while it is paused. Listed `paused` until it is resumed (`DELETE`). Kept in the activity. An admin\'s alone: anyone else is refused (`403`). 
+     * @summary Pause a rule of the session\'s sandbox, at once
+     * @param {string} sessionId 
+     * @param {string} ruleName The rule\&#39;s &#x60;name&#x60;.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SandboxApiInterface
+     */
+    pauseEgressRuleRaw(requestParameters: PauseEgressRuleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+
+    /**
+     * The rule is kept, as it was written, and opens nothing: its names no longer resolve and the addresses they were pinned to are closed, from the next connection — one already open goes on until it ends. Neither the session nor its egress broker opens what it opened again while it is paused. Listed `paused` until it is resumed (`DELETE`). Kept in the activity. An admin\'s alone: anyone else is refused (`403`). 
+     * Pause a rule of the session\'s sandbox, at once
+     */
+    pauseEgressRule(requestParameters: PauseEgressRuleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
      * Creates request options for readFile without sending the request
      * @param {string} sessionId 
      * @param {string} path Absolute, or relative to the session\&#39;s working directory. Never outside the session\&#39;s disk.
@@ -408,6 +456,32 @@ export interface SandboxApiInterface {
      * A file\'s bytes
      */
     readFile(requestParameters: ReadFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile>;
+
+    /**
+     * Creates request options for resumeEgressRule without sending the request
+     * @param {string} sessionId 
+     * @param {string} ruleName The rule\&#39;s &#x60;name&#x60;.
+     * @throws {RequiredError}
+     * @memberof SandboxApiInterface
+     */
+    resumeEgressRuleRequestOpts(requestParameters: ResumeEgressRuleRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * It opens what it did again, its names pinned again as they are next resolved. Kept in the activity. An admin\'s alone, as pausing is. 
+     * @summary Resume a paused rule, at once
+     * @param {string} sessionId 
+     * @param {string} ruleName The rule\&#39;s &#x60;name&#x60;.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SandboxApiInterface
+     */
+    resumeEgressRuleRaw(requestParameters: ResumeEgressRuleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+
+    /**
+     * It opens what it did again, its names pinned again as they are next resolved. Kept in the activity. An admin\'s alone, as pausing is. 
+     * Resume a paused rule, at once
+     */
+    resumeEgressRule(requestParameters: ResumeEgressRuleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
 
     /**
      * Creates request options for writeFile without sending the request
@@ -1032,6 +1106,76 @@ export class SandboxApi extends runtime.BaseAPI implements SandboxApiInterface {
     }
 
     /**
+     * Creates request options for pauseEgressRule without sending the request
+     */
+    async pauseEgressRuleRequestOpts(requestParameters: PauseEgressRuleRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['sessionId'] == null) {
+            throw new runtime.RequiredError(
+                'sessionId',
+                'Required parameter "sessionId" was null or undefined when calling pauseEgressRule().'
+            );
+        }
+
+        if (requestParameters['ruleName'] == null) {
+            throw new runtime.RequiredError(
+                'ruleName',
+                'Required parameter "ruleName" was null or undefined when calling pauseEgressRule().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/sessions/{sessionId}/egress/{ruleName}/pause`;
+        urlPath = urlPath.replace('{sessionId}', encodeURIComponent(String(requestParameters['sessionId'])));
+        urlPath = urlPath.replace('{ruleName}', encodeURIComponent(String(requestParameters['ruleName'])));
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * The rule is kept, as it was written, and opens nothing: its names no longer resolve and the addresses they were pinned to are closed, from the next connection — one already open goes on until it ends. Neither the session nor its egress broker opens what it opened again while it is paused. Listed `paused` until it is resumed (`DELETE`). Kept in the activity. An admin\'s alone: anyone else is refused (`403`). 
+     * Pause a rule of the session\'s sandbox, at once
+     */
+    async pauseEgressRuleRaw(requestParameters: PauseEgressRuleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.pauseEgressRuleRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * The rule is kept, as it was written, and opens nothing: its names no longer resolve and the addresses they were pinned to are closed, from the next connection — one already open goes on until it ends. Neither the session nor its egress broker opens what it opened again while it is paused. Listed `paused` until it is resumed (`DELETE`). Kept in the activity. An admin\'s alone: anyone else is refused (`403`). 
+     * Pause a rule of the session\'s sandbox, at once
+     */
+    async pauseEgressRule(requestParameters: PauseEgressRuleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.pauseEgressRuleRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Creates request options for readFile without sending the request
      */
     async readFileRequestOpts(requestParameters: ReadFileRequest): Promise<runtime.RequestOpts> {
@@ -1101,6 +1245,76 @@ export class SandboxApi extends runtime.BaseAPI implements SandboxApiInterface {
     async readFile(requestParameters: ReadFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile> {
         const response = await this.readFileRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    /**
+     * Creates request options for resumeEgressRule without sending the request
+     */
+    async resumeEgressRuleRequestOpts(requestParameters: ResumeEgressRuleRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['sessionId'] == null) {
+            throw new runtime.RequiredError(
+                'sessionId',
+                'Required parameter "sessionId" was null or undefined when calling resumeEgressRule().'
+            );
+        }
+
+        if (requestParameters['ruleName'] == null) {
+            throw new runtime.RequiredError(
+                'ruleName',
+                'Required parameter "ruleName" was null or undefined when calling resumeEgressRule().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/sessions/{sessionId}/egress/{ruleName}/pause`;
+        urlPath = urlPath.replace('{sessionId}', encodeURIComponent(String(requestParameters['sessionId'])));
+        urlPath = urlPath.replace('{ruleName}', encodeURIComponent(String(requestParameters['ruleName'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * It opens what it did again, its names pinned again as they are next resolved. Kept in the activity. An admin\'s alone, as pausing is. 
+     * Resume a paused rule, at once
+     */
+    async resumeEgressRuleRaw(requestParameters: ResumeEgressRuleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.resumeEgressRuleRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * It opens what it did again, its names pinned again as they are next resolved. Kept in the activity. An admin\'s alone, as pausing is. 
+     * Resume a paused rule, at once
+     */
+    async resumeEgressRule(requestParameters: ResumeEgressRuleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.resumeEgressRuleRaw(requestParameters, initOverrides);
     }
 
     /**

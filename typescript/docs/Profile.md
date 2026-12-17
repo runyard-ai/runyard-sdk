@@ -15,6 +15,7 @@ Name | Type
 `mcpConnectors` | Array&lt;string&gt;
 `env` | { [key: string]: string; }
 `sandbox` | [SandboxConfig](SandboxConfig.md)
+`permissions` | [Permissions](Permissions.md)
 `title` | string
 `description` | string
 `owner` | string
@@ -41,6 +42,7 @@ const example = {
   "mcpConnectors": null,
   "env": null,
   "sandbox": null,
+  "permissions": null,
   "title": Reviewer,
   "description": null,
   "owner": ada@example.com,

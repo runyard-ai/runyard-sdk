@@ -62,7 +62,10 @@ export interface ActivitySummary {
      * through whatever broker: its `action` is what the broker said it
      * was (`Runyard-Activity`), or the method, path and status.
      * `api` is a call made to this server's own API by `actor`: its
-     * `action` is the method and the path.
+     * `action` is the method and the path. With no `actor`, it is
+     * what an admin did to the session — paused an egress rule,
+     * blocked an integration —, its `action` who and what, its
+     * `target` what it was done to.
      * `exec` is a program the session's machine ran, through no broker
      * and taking no time: its `action` is `exec`, the program's name
      * and its arguments, and the entry whole says the rest (`exec`).

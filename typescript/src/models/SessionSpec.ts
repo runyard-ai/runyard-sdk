@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { Permissions } from './Permissions.js';
+import {
+    PermissionsFromJSON,
+    PermissionsFromJSONTyped,
+    PermissionsToJSON,
+    PermissionsToJSONTyped,
+} from './Permissions.js';
 import type { EndUser } from './EndUser.js';
 import {
     EndUserFromJSON,
@@ -98,6 +105,10 @@ export interface SessionSpec {
      */
     sandbox?: SandboxConfig;
     /**
+     * 
+     */
+    permissions?: Permissions;
+    /**
      * Chosen by the caller, opaque to the server. A UUID unless the caller has a better one.
      */
     profileId?: string;
@@ -160,6 +171,7 @@ export function SessionSpecFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'mcpConnectors': json['mcpConnectors'] == null ? undefined : json['mcpConnectors'],
         'env': json['env'] == null ? undefined : json['env'],
         'sandbox': json['sandbox'] == null ? undefined : SandboxConfigFromJSON(json['sandbox']),
+        'permissions': json['permissions'] == null ? undefined : PermissionsFromJSON(json['permissions']),
         'profileId': json['profileId'] == null ? undefined : json['profileId'],
         'profileVersion': json['profileVersion'] == null ? undefined : json['profileVersion'],
         'title': json['title'] == null ? undefined : json['title'],
@@ -190,6 +202,7 @@ export function SessionSpecToJSONTyped(value?: SessionSpec | null, ignoreDiscrim
         'mcpConnectors': value['mcpConnectors'],
         'env': value['env'],
         'sandbox': SandboxConfigToJSON(value['sandbox']),
+        'permissions': PermissionsToJSON(value['permissions']),
         'profileId': value['profileId'],
         'profileVersion': value['profileVersion'],
         'title': value['title'],

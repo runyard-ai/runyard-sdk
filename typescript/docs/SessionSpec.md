@@ -15,6 +15,7 @@ Name | Type
 `mcpConnectors` | Array&lt;string&gt;
 `env` | { [key: string]: string; }
 `sandbox` | [SandboxConfig](SandboxConfig.md)
+`permissions` | [Permissions](Permissions.md)
 `profileId` | string
 `profileVersion` | number
 `title` | string
@@ -39,6 +40,7 @@ const example = {
   "mcpConnectors": null,
   "env": null,
   "sandbox": null,
+  "permissions": null,
   "profileId": 0192f6a4-3c1e-7b2a-9d4e-5f6a7b8c9d0e,
   "profileVersion": null,
   "title": null,

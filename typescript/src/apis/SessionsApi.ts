@@ -14,6 +14,11 @@
 
 import * as runtime from '../runtime.js';
 import {
+    type AcceptIntegrationOperationsRequest,
+    AcceptIntegrationOperationsRequestFromJSON,
+    AcceptIntegrationOperationsRequestToJSON,
+} from '../models/AcceptIntegrationOperationsRequest.js';
+import {
     type Activity,
     ActivityFromJSON,
     ActivityToJSON,
@@ -34,6 +39,21 @@ import {
     AvailableRunnersToJSON,
 } from '../models/AvailableRunners.js';
 import {
+    type CheckIntegrationPolicy200Response,
+    CheckIntegrationPolicy200ResponseFromJSON,
+    CheckIntegrationPolicy200ResponseToJSON,
+} from '../models/CheckIntegrationPolicy200Response.js';
+import {
+    type CheckIntegrationPolicyRequest,
+    CheckIntegrationPolicyRequestFromJSON,
+    CheckIntegrationPolicyRequestToJSON,
+} from '../models/CheckIntegrationPolicyRequest.js';
+import {
+    type CheckIntegrationToolRequest,
+    CheckIntegrationToolRequestFromJSON,
+    CheckIntegrationToolRequestToJSON,
+} from '../models/CheckIntegrationToolRequest.js';
+import {
     type CostWindow,
     CostWindowFromJSON,
     CostWindowToJSON,
@@ -49,10 +69,85 @@ import {
     ForkRequestToJSON,
 } from '../models/ForkRequest.js';
 import {
+    type IntegrationAccess,
+    IntegrationAccessFromJSON,
+    IntegrationAccessToJSON,
+} from '../models/IntegrationAccess.js';
+import {
+    type IntegrationAccessRequest,
+    IntegrationAccessRequestFromJSON,
+    IntegrationAccessRequestToJSON,
+} from '../models/IntegrationAccessRequest.js';
+import {
+    type IntegrationDetail,
+    IntegrationDetailFromJSON,
+    IntegrationDetailToJSON,
+} from '../models/IntegrationDetail.js';
+import {
+    type IntegrationList,
+    IntegrationListFromJSON,
+    IntegrationListToJSON,
+} from '../models/IntegrationList.js';
+import {
+    type IntegrationToolCheck,
+    IntegrationToolCheckFromJSON,
+    IntegrationToolCheckToJSON,
+} from '../models/IntegrationToolCheck.js';
+import {
+    type IntegrationToolDetail,
+    IntegrationToolDetailFromJSON,
+    IntegrationToolDetailToJSON,
+} from '../models/IntegrationToolDetail.js';
+import {
+    type IntegrationToolList,
+    IntegrationToolListFromJSON,
+    IntegrationToolListToJSON,
+} from '../models/IntegrationToolList.js';
+import {
+    type IntegrationToolRun,
+    IntegrationToolRunFromJSON,
+    IntegrationToolRunToJSON,
+} from '../models/IntegrationToolRun.js';
+import {
+    type IntegrationToolWrite,
+    IntegrationToolWriteFromJSON,
+    IntegrationToolWriteToJSON,
+} from '../models/IntegrationToolWrite.js';
+import {
+    type IntegrationWrite,
+    IntegrationWriteFromJSON,
+    IntegrationWriteToJSON,
+} from '../models/IntegrationWrite.js';
+import {
     type Lineage,
     LineageFromJSON,
     LineageToJSON,
 } from '../models/Lineage.js';
+import {
+    type PermissionDecision,
+    PermissionDecisionFromJSON,
+    PermissionDecisionToJSON,
+} from '../models/PermissionDecision.js';
+import {
+    type PermissionRequest,
+    PermissionRequestFromJSON,
+    PermissionRequestToJSON,
+} from '../models/PermissionRequest.js';
+import {
+    type PermissionRequestList,
+    PermissionRequestListFromJSON,
+    PermissionRequestListToJSON,
+} from '../models/PermissionRequestList.js';
+import {
+    type PermissionRequestState,
+    PermissionRequestStateFromJSON,
+    PermissionRequestStateToJSON,
+} from '../models/PermissionRequestState.js';
+import {
+    type RunIntegrationToolRequest,
+    RunIntegrationToolRequestFromJSON,
+    RunIntegrationToolRequestToJSON,
+} from '../models/RunIntegrationToolRequest.js';
 import {
     type SecurityReport,
     SecurityReportFromJSON,
@@ -73,6 +168,11 @@ import {
     SessionPageFromJSON,
     SessionPageToJSON,
 } from '../models/SessionPage.js';
+import {
+    type SessionPermissions,
+    SessionPermissionsFromJSON,
+    SessionPermissionsToJSON,
+} from '../models/SessionPermissions.js';
 import {
     type SessionShares,
     SessionSharesFromJSON,
@@ -109,11 +209,55 @@ import {
     SessionUpdateToJSON,
 } from '../models/SessionUpdate.js';
 
+export interface AcceptIntegrationOperationsOperationRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+    /**
+     * 
+     */
+    acceptIntegrationOperationsRequest: AcceptIntegrationOperationsRequest;
+}
+
 export interface ArchiveSessionRequest {
     /**
      * 
      */
     sessionId: string;
+}
+
+export interface BlockSessionIntegrationRequest {
+    /**
+     * 
+     */
+    sessionId: string;
+    /**
+     * The integration's name, one the session's policy has.
+     */
+    integration: string;
+}
+
+export interface CheckIntegrationPolicyOperationRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+    /**
+     * 
+     */
+    checkIntegrationPolicyRequest: CheckIntegrationPolicyRequest;
+}
+
+export interface CheckIntegrationToolOperationRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+    /**
+     * 
+     */
+    checkIntegrationToolRequest: CheckIntegrationToolRequest;
 }
 
 export interface CreateSessionRequest {
@@ -136,6 +280,39 @@ export interface CreateSessionTokenRequest {
      * 
      */
     sessionTokenRequest: SessionTokenRequest;
+}
+
+export interface DecidePermissionRequestRequest {
+    /**
+     * 
+     */
+    sessionId: string;
+    /**
+     * 
+     */
+    requestId: string;
+    /**
+     * 
+     */
+    permissionDecision: PermissionDecision;
+}
+
+export interface DeleteIntegrationRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+}
+
+export interface DeleteIntegrationToolRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+    /**
+     * 
+     */
+    toolName: string;
 }
 
 export interface DeleteSessionRequest {
@@ -174,6 +351,28 @@ export interface GetActivityBodyRequest {
     activityId: string;
 }
 
+export interface GetIntegrationRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+}
+
+export interface GetIntegrationToolRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+    /**
+     * 
+     */
+    toolName: string;
+    /**
+     * One of its versions; its latest when left out.
+     */
+    version?: number;
+}
+
 export interface GetLineageRequest {
     /**
      * 
@@ -195,11 +394,29 @@ export interface GetSessionRequest {
     sessionId: string;
 }
 
+export interface GetSessionPermissionsRequest {
+    /**
+     * 
+     */
+    sessionId: string;
+}
+
 export interface GetSessionSharesRequest {
     /**
      * 
      */
     sessionId: string;
+}
+
+export interface IntegrationAccessOperationRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+    /**
+     * 
+     */
+    integrationAccessRequest: IntegrationAccessRequest;
 }
 
 export interface ListActivityRequest {
@@ -237,6 +454,20 @@ export interface ListActivityRequest {
      * Only what happened from then on.
      */
     since?: Date;
+}
+
+export interface ListIntegrationToolsRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+}
+
+export interface ListPermissionRequestsRequest {
+    /**
+     * 
+     */
+    state?: PermissionRequestState;
 }
 
 export interface ListSessionsRequest {
@@ -294,6 +525,32 @@ export interface ListSessionsRequest {
     label?: Array<string>;
 }
 
+export interface PutIntegrationRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+    /**
+     * 
+     */
+    integrationWrite: IntegrationWrite;
+}
+
+export interface PutIntegrationToolRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+    /**
+     * 
+     */
+    toolName: string;
+    /**
+     * 
+     */
+    integrationToolWrite: IntegrationToolWrite;
+}
+
 export interface PutSessionSharesRequest {
     /**
      * 
@@ -305,11 +562,29 @@ export interface PutSessionSharesRequest {
     sessionShares: SessionShares;
 }
 
+export interface RefreshIntegrationRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+}
+
 export interface RestoreSessionRequest {
     /**
      * 
      */
     sessionId: string;
+}
+
+export interface RunIntegrationToolOperationRequest {
+    /**
+     * 
+     */
+    integrationName: string;
+    /**
+     * 
+     */
+    runIntegrationToolRequest: RunIntegrationToolRequest;
 }
 
 export interface SearchSessionsRequest {
@@ -345,6 +620,17 @@ export interface StartSessionRequest {
     idempotencyKey?: string;
 }
 
+export interface UnblockSessionIntegrationRequest {
+    /**
+     * 
+     */
+    sessionId: string;
+    /**
+     * The integration's name, one the session's policy has.
+     */
+    integration: string;
+}
+
 export interface UpdateSessionRequest {
     /**
      * 
@@ -371,6 +657,32 @@ export interface WakeSessionRequest {
  */
 export interface SessionsApiInterface {
     /**
+     * Creates request options for acceptIntegrationOperations without sending the request
+     * @param {string} integrationName 
+     * @param {AcceptIntegrationOperationsRequest} acceptIntegrationOperationsRequest 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    acceptIntegrationOperationsRequestOpts(requestParameters: AcceptIntegrationOperationsOperationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Accepted, an operation is decided by policies like the others. `all` accepts every one waiting and forgets those the document has no more. Requires an admin, with `brokers.write`. 
+     * @summary Accept operations new to its API document
+     * @param {string} integrationName 
+     * @param {AcceptIntegrationOperationsRequest} acceptIntegrationOperationsRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    acceptIntegrationOperationsRaw(requestParameters: AcceptIntegrationOperationsOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationDetail>>;
+
+    /**
+     * PROTOTYPE. Accepted, an operation is decided by policies like the others. `all` accepts every one waiting and forgets those the document has no more. Requires an admin, with `brokers.write`. 
+     * Accept operations new to its API document
+     */
+    acceptIntegrationOperations(requestParameters: AcceptIntegrationOperationsOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationDetail>;
+
+    /**
      * Creates request options for archiveSession without sending the request
      * @param {string} sessionId 
      * @throws {RequiredError}
@@ -393,6 +705,84 @@ export interface SessionsApiInterface {
      * Archive a session
      */
     archiveSession(requestParameters: ArchiveSessionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Session>;
+
+    /**
+     * Creates request options for blockSessionIntegration without sending the request
+     * @param {string} sessionId 
+     * @param {string} integration The integration\&#39;s name, one the session\&#39;s policy has.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    blockSessionIntegrationRequestOpts(requestParameters: BlockSessionIntegrationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. From its next request, the session\'s agent reads through the integration and does nothing else: change, publish and administer are denied whatever its policy, what was granted and what was approved say — a git push is rejected with the reason, and who blocked it. The session goes on as it is, its harness untouched. Its policy says who blocked it and when (`blocked`), until it is lifted (`DELETE`). Kept in the activity. An admin\'s alone: a person holding `profiles.write`; anyone else is refused (`403`). 
+     * @summary Block the session\'s changes through one integration, at once
+     * @param {string} sessionId 
+     * @param {string} integration The integration\&#39;s name, one the session\&#39;s policy has.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    blockSessionIntegrationRaw(requestParameters: BlockSessionIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+
+    /**
+     * PROTOTYPE. From its next request, the session\'s agent reads through the integration and does nothing else: change, publish and administer are denied whatever its policy, what was granted and what was approved say — a git push is rejected with the reason, and who blocked it. The session goes on as it is, its harness untouched. Its policy says who blocked it and when (`blocked`), until it is lifted (`DELETE`). Kept in the activity. An admin\'s alone: a person holding `profiles.write`; anyone else is refused (`403`). 
+     * Block the session\'s changes through one integration, at once
+     */
+    blockSessionIntegration(requestParameters: BlockSessionIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
+     * Creates request options for checkIntegrationPolicy without sending the request
+     * @param {string} integrationName 
+     * @param {CheckIntegrationPolicyRequest} checkIntegrationPolicyRequest 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    checkIntegrationPolicyRequestOpts(requestParameters: CheckIntegrationPolicyOperationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. A parent the request\'s path does not say is asked of the integration\'s API, as the broker would. Requires `profiles.write`. 
+     * @summary What a policy says of requests, and which grant decides, sending nothing
+     * @param {string} integrationName 
+     * @param {CheckIntegrationPolicyRequest} checkIntegrationPolicyRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    checkIntegrationPolicyRaw(requestParameters: CheckIntegrationPolicyOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CheckIntegrationPolicy200Response>>;
+
+    /**
+     * PROTOTYPE. A parent the request\'s path does not say is asked of the integration\'s API, as the broker would. Requires `profiles.write`. 
+     * What a policy says of requests, and which grant decides, sending nothing
+     */
+    checkIntegrationPolicy(requestParameters: CheckIntegrationPolicyOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CheckIntegrationPolicy200Response>;
+
+    /**
+     * Creates request options for checkIntegrationTool without sending the request
+     * @param {string} integrationName 
+     * @param {CheckIntegrationToolRequest} checkIntegrationToolRequest 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    checkIntegrationToolRequestOpts(requestParameters: CheckIntegrationToolOperationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`: checking a source runs it. 
+     * @summary What a tool\'s source says of itself, reviewed, without saving it
+     * @param {string} integrationName 
+     * @param {CheckIntegrationToolRequest} checkIntegrationToolRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    checkIntegrationToolRaw(requestParameters: CheckIntegrationToolOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationToolCheck>>;
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`: checking a source runs it. 
+     * What a tool\'s source says of itself, reviewed, without saving it
+     */
+    checkIntegrationTool(requestParameters: CheckIntegrationToolOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationToolCheck>;
 
     /**
      * Creates request options for createSession without sending the request
@@ -448,6 +838,84 @@ export interface SessionsApiInterface {
      * A token a browser talks to this session with
      */
     createSessionToken(requestParameters: CreateSessionTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SessionToken>;
+
+    /**
+     * Creates request options for decidePermissionRequest without sending the request
+     * @param {string} sessionId 
+     * @param {string} requestId 
+     * @param {PermissionDecision} permissionDecision 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    decidePermissionRequestRequestOpts(requestParameters: DecidePermissionRequestRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Its person or an admin decides, once. Requires `sessions.write`, over the session, and a person signed in to a UI: a session, a key or a token is refused (`403`). An `extension` — which widens the policy past its profile — is decided only by a person holding `profiles.write`; an `approval` of one request, by the session\'s person too. 
+     * @summary Approve or deny what the session\'s agent asked for
+     * @param {string} sessionId 
+     * @param {string} requestId 
+     * @param {PermissionDecision} permissionDecision 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    decidePermissionRequestRaw(requestParameters: DecidePermissionRequestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PermissionRequest>>;
+
+    /**
+     * PROTOTYPE. Its person or an admin decides, once. Requires `sessions.write`, over the session, and a person signed in to a UI: a session, a key or a token is refused (`403`). An `extension` — which widens the policy past its profile — is decided only by a person holding `profiles.write`; an `approval` of one request, by the session\'s person too. 
+     * Approve or deny what the session\'s agent asked for
+     */
+    decidePermissionRequest(requestParameters: DecidePermissionRequestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PermissionRequest>;
+
+    /**
+     * Creates request options for deleteIntegration without sending the request
+     * @param {string} integrationName 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    deleteIntegrationRequestOpts(requestParameters: DeleteIntegrationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`. 
+     * @summary Remove an integration
+     * @param {string} integrationName 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    deleteIntegrationRaw(requestParameters: DeleteIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`. 
+     * Remove an integration
+     */
+    deleteIntegration(requestParameters: DeleteIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
+     * Creates request options for deleteIntegrationTool without sending the request
+     * @param {string} integrationName 
+     * @param {string} toolName 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    deleteIntegrationToolRequestOpts(requestParameters: DeleteIntegrationToolRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`. 
+     * @summary Remove a tool, every version of it
+     * @param {string} integrationName 
+     * @param {string} toolName 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    deleteIntegrationToolRaw(requestParameters: DeleteIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`. 
+     * Remove a tool, every version of it
+     */
+    deleteIntegrationTool(requestParameters: DeleteIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
 
     /**
      * Creates request options for deleteSession without sending the request
@@ -572,6 +1040,58 @@ export interface SessionsApiInterface {
     getAvailableRunners(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AvailableRunners>;
 
     /**
+     * Creates request options for getIntegration without sending the request
+     * @param {string} integrationName 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    getIntegrationRequestOpts(requestParameters: GetIntegrationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Its declaration, whether its credential is set (never the credential), and each operation of its API with the effect it was classified into, by a rule or by a person\'s review. Requires `sessions.read`. 
+     * @summary An integration as declared, and every operation of its catalogue
+     * @param {string} integrationName 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    getIntegrationRaw(requestParameters: GetIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationDetail>>;
+
+    /**
+     * PROTOTYPE. Its declaration, whether its credential is set (never the credential), and each operation of its API with the effect it was classified into, by a rule or by a person\'s review. Requires `sessions.read`. 
+     * An integration as declared, and every operation of its catalogue
+     */
+    getIntegration(requestParameters: GetIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationDetail>;
+
+    /**
+     * Creates request options for getIntegrationTool without sending the request
+     * @param {string} integrationName 
+     * @param {string} toolName 
+     * @param {number} [version] One of its versions; its latest when left out.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    getIntegrationToolRequestOpts(requestParameters: GetIntegrationToolRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Requires `sessions.read`. 
+     * @summary A tool, its source and review, and its versions
+     * @param {string} integrationName 
+     * @param {string} toolName 
+     * @param {number} [version] One of its versions; its latest when left out.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    getIntegrationToolRaw(requestParameters: GetIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationToolDetail>>;
+
+    /**
+     * PROTOTYPE. Requires `sessions.read`. 
+     * A tool, its source and review, and its versions
+     */
+    getIntegrationTool(requestParameters: GetIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationToolDetail>;
+
+    /**
      * Creates request options for getLineage without sending the request
      * @param {string} sessionId 
      * @throws {RequiredError}
@@ -643,6 +1163,30 @@ export interface SessionsApiInterface {
     getSession(requestParameters: GetSessionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Session>;
 
     /**
+     * Creates request options for getSessionPermissions without sending the request
+     * @param {string} sessionId 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    getSessionPermissionsRequestOpts(requestParameters: GetSessionPermissionsRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. A session is its agent\'s principal: what it may do through each integration — its profile\'s policy, what the session overrides, and what people granted it since — and the requests it made. Requires `sessions.read`, over the session. 
+     * @summary The policy attached to the session\'s principal
+     * @param {string} sessionId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    getSessionPermissionsRaw(requestParameters: GetSessionPermissionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SessionPermissions>>;
+
+    /**
+     * PROTOTYPE. A session is its agent\'s principal: what it may do through each integration — its profile\'s policy, what the session overrides, and what people granted it since — and the requests it made. Requires `sessions.read`, over the session. 
+     * The policy attached to the session\'s principal
+     */
+    getSessionPermissions(requestParameters: GetSessionPermissionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SessionPermissions>;
+
+    /**
      * Creates request options for getSessionShares without sending the request
      * @param {string} sessionId 
      * @throws {RequiredError}
@@ -667,6 +1211,32 @@ export interface SessionsApiInterface {
     getSessionShares(requestParameters: GetSessionSharesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SessionShares>;
 
     /**
+     * Creates request options for integrationAccess without sending the request
+     * @param {string} integrationName 
+     * @param {IntegrationAccessRequest} integrationAccessRequest 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    integrationAccessRequestOpts(requestParameters: IntegrationAccessOperationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. For a policy as it is being written, or a session — its profile\'s policy and what people granted it since. Requires `sessions.read`; a session\'s, over that session; a policy being written, `profiles.write`. 
+     * @summary What a principal can actually do on it
+     * @param {string} integrationName 
+     * @param {IntegrationAccessRequest} integrationAccessRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    integrationAccessRaw(requestParameters: IntegrationAccessOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationAccess>>;
+
+    /**
+     * PROTOTYPE. For a policy as it is being written, or a session — its profile\'s policy and what people granted it since. Requires `sessions.read`; a session\'s, over that session; a policy being written, `profiles.write`. 
+     * What a principal can actually do on it
+     */
+    integrationAccess(requestParameters: IntegrationAccessOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationAccess>;
+
+    /**
      * Creates request options for listActivity without sending the request
      * @param {number} [limit] At most this many; the default and ceiling are in &#x60;GET /v1/info&#x60;.
      * @param {string} [cursor] From a previous page\&#39;s &#x60;nextCursor&#x60;. Opaque; one made up is &#x60;400&#x60;.
@@ -681,7 +1251,7 @@ export interface SessionsApiInterface {
     listActivityRequestOpts(requestParameters: ListActivityRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
+     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read. And what an admin did to a session while it ran — an egress rule paused or resumed, an integration blocked or unblocked —, the session\'s, `kind: api` with no `actor`: its `action` says who did what.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
      * @summary What sessions did through their brokers, newest first
      * @param {number} [limit] At most this many; the default and ceiling are in &#x60;GET /v1/info&#x60;.
      * @param {string} [cursor] From a previous page\&#39;s &#x60;nextCursor&#x60;. Opaque; one made up is &#x60;400&#x60;.
@@ -697,10 +1267,80 @@ export interface SessionsApiInterface {
     listActivityRaw(requestParameters: ListActivityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ActivityPage>>;
 
     /**
-     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
+     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read. And what an admin did to a session while it ran — an egress rule paused or resumed, an integration blocked or unblocked —, the session\'s, `kind: api` with no `actor`: its `action` says who did what.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
      * What sessions did through their brokers, newest first
      */
     listActivity(requestParameters: ListActivityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ActivityPage>;
+
+    /**
+     * Creates request options for listIntegrationTools without sending the request
+     * @param {string} integrationName 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    listIntegrationToolsRequestOpts(requestParameters: ListIntegrationToolsRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Each tool is a short JavaScript function the server runs in a sandbox, served to a session as one of the tools of an MCP server named for the integration. Its calls of the API go through the integration\'s broker, which adds the credential. Requires `sessions.read`. 
+     * @summary The tools an admin wrote for an integration
+     * @param {string} integrationName 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    listIntegrationToolsRaw(requestParameters: ListIntegrationToolsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationToolList>>;
+
+    /**
+     * PROTOTYPE. Each tool is a short JavaScript function the server runs in a sandbox, served to a session as one of the tools of an MCP server named for the integration. Its calls of the API go through the integration\'s broker, which adds the credential. Requires `sessions.read`. 
+     * The tools an admin wrote for an integration
+     */
+    listIntegrationTools(requestParameters: ListIntegrationToolsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationToolList>;
+
+    /**
+     * Creates request options for listIntegrations without sending the request
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    listIntegrationsRequestOpts(): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Each integration\'s operations, classified into four effects from its OpenAPI document: read, change, publish, administer. Requires `sessions.read`. 
+     * @summary The integrations a policy speaks of, and their operations by effect
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    listIntegrationsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationList>>;
+
+    /**
+     * PROTOTYPE. Each integration\'s operations, classified into four effects from its OpenAPI document: read, change, publish, administer. Requires `sessions.read`. 
+     * The integrations a policy speaks of, and their operations by effect
+     */
+    listIntegrations(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationList>;
+
+    /**
+     * Creates request options for listPermissionRequests without sending the request
+     * @param {PermissionRequestState} [state] 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    listPermissionRequestsRequestOpts(requestParameters: ListPermissionRequestsRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. A member reads their own sessions\'; an admin, everyone\'s. Requires `sessions.read`. 
+     * @summary What agents asked for, the pending first
+     * @param {PermissionRequestState} [state] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    listPermissionRequestsRaw(requestParameters: ListPermissionRequestsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PermissionRequestList>>;
+
+    /**
+     * PROTOTYPE. A member reads their own sessions\'; an admin, everyone\'s. Requires `sessions.read`. 
+     * What agents asked for, the pending first
+     */
+    listPermissionRequests(requestParameters: ListPermissionRequestsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PermissionRequestList>;
 
     /**
      * Creates request options for listSessions without sending the request
@@ -751,6 +1391,60 @@ export interface SessionsApiInterface {
     listSessions(requestParameters: ListSessionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SessionPage>;
 
     /**
+     * Creates request options for putIntegration without sending the request
+     * @param {string} integrationName 
+     * @param {IntegrationWrite} integrationWrite 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    putIntegrationRequestOpts(requestParameters: PutIntegrationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. An operator declares a system the agents may reach: where it is, the document describing its API (OpenAPI 3, Swagger 2 or a Google Discovery document, fetched from `spec.url` or sent as `specDocument`), how a request names the resource it acts on, and the credential the server adds — which no agent ever holds. Every operation is classified as it is saved; `overrides` are the review. A `secret` left out keeps the one set. Requires an admin, with `brokers.write`. A name a declared broker has is refused (`409`); one of the built-in brokers\' (`llm`, `egress`, `tunnels`, `sessions`, …) or beginning `mcp-`, `400`. 
+     * @summary Declare an integration, or change its declaration
+     * @param {string} integrationName 
+     * @param {IntegrationWrite} integrationWrite 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    putIntegrationRaw(requestParameters: PutIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationDetail>>;
+
+    /**
+     * PROTOTYPE. An operator declares a system the agents may reach: where it is, the document describing its API (OpenAPI 3, Swagger 2 or a Google Discovery document, fetched from `spec.url` or sent as `specDocument`), how a request names the resource it acts on, and the credential the server adds — which no agent ever holds. Every operation is classified as it is saved; `overrides` are the review. A `secret` left out keeps the one set. Requires an admin, with `brokers.write`. A name a declared broker has is refused (`409`); one of the built-in brokers\' (`llm`, `egress`, `tunnels`, `sessions`, …) or beginning `mcp-`, `400`. 
+     * Declare an integration, or change its declaration
+     */
+    putIntegration(requestParameters: PutIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationDetail>;
+
+    /**
+     * Creates request options for putIntegrationTool without sending the request
+     * @param {string} integrationName 
+     * @param {string} toolName 
+     * @param {IntegrationToolWrite} integrationToolWrite 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    putIntegrationToolRequestOpts(requestParameters: PutIntegrationToolRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Refused (`400`, with the line) when the source is not a tool. Nothing changes when it is the latest version again; a version is never changed, and going back is saving an old one. Requires an admin, with `brokers.write`. 
+     * @summary Save a tool, as its next version
+     * @param {string} integrationName 
+     * @param {string} toolName 
+     * @param {IntegrationToolWrite} integrationToolWrite 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    putIntegrationToolRaw(requestParameters: PutIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationToolDetail>>;
+
+    /**
+     * PROTOTYPE. Refused (`400`, with the line) when the source is not a tool. Nothing changes when it is the latest version again; a version is never changed, and going back is saving an old one. Requires an admin, with `brokers.write`. 
+     * Save a tool, as its next version
+     */
+    putIntegrationTool(requestParameters: PutIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationToolDetail>;
+
+    /**
      * Creates request options for putSessionShares without sending the request
      * @param {string} sessionId 
      * @param {SessionShares} sessionShares 
@@ -777,6 +1471,30 @@ export interface SessionsApiInterface {
     putSessionShares(requestParameters: PutSessionSharesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SessionShares>;
 
     /**
+     * Creates request options for refreshIntegration without sending the request
+     * @param {string} integrationName 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    refreshIntegrationRequestOpts(requestParameters: RefreshIntegrationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. What the document added is blocked until a person accepts it; what it lost is listed. Requires an admin, with `brokers.write`. 
+     * @summary Fetch its API document again
+     * @param {string} integrationName 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    refreshIntegrationRaw(requestParameters: RefreshIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationDetail>>;
+
+    /**
+     * PROTOTYPE. What the document added is blocked until a person accepts it; what it lost is listed. Requires an admin, with `brokers.write`. 
+     * Fetch its API document again
+     */
+    refreshIntegration(requestParameters: RefreshIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationDetail>;
+
+    /**
      * Creates request options for restoreSession without sending the request
      * @param {string} sessionId 
      * @throws {RequiredError}
@@ -798,6 +1516,32 @@ export interface SessionsApiInterface {
      * Bring an archived session back
      */
     restoreSession(requestParameters: RestoreSessionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Session>;
+
+    /**
+     * Creates request options for runIntegrationTool without sending the request
+     * @param {string} integrationName 
+     * @param {RunIntegrationToolRequest} runIntegrationToolRequest 
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    runIntegrationToolRequestOpts(requestParameters: RunIntegrationToolOperationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Runs it as a session would, with the integration\'s credential, and no policy but the tool\'s own: its declared calls and its effect. Unless `live`, a call that changes anything is not sent, and is shown as what would have been sent. Requires an admin, with `brokers.write`. 
+     * @summary Try a tool\'s source with an input
+     * @param {string} integrationName 
+     * @param {RunIntegrationToolRequest} runIntegrationToolRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    runIntegrationToolRaw(requestParameters: RunIntegrationToolOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationToolRun>>;
+
+    /**
+     * PROTOTYPE. Runs it as a session would, with the integration\'s credential, and no policy but the tool\'s own: its declared calls and its effect. Unless `live`, a call that changes anything is not sent, and is shown as what would have been sent. Requires an admin, with `brokers.write`. 
+     * Try a tool\'s source with an input
+     */
+    runIntegrationTool(requestParameters: RunIntegrationToolOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationToolRun>;
 
     /**
      * Creates request options for searchSessions without sending the request
@@ -878,6 +1622,32 @@ export interface SessionsApiInterface {
     startSession(requestParameters: StartSessionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Session>;
 
     /**
+     * Creates request options for unblockSessionIntegration without sending the request
+     * @param {string} sessionId 
+     * @param {string} integration The integration\&#39;s name, one the session\&#39;s policy has.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    unblockSessionIntegrationRequestOpts(requestParameters: UnblockSessionIntegrationRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * PROTOTYPE. Its policy decides again, as it did before it was blocked. Kept in the activity. An admin\'s alone, as blocking is. 
+     * @summary Lift a block, at once
+     * @param {string} sessionId 
+     * @param {string} integration The integration\&#39;s name, one the session\&#39;s policy has.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SessionsApiInterface
+     */
+    unblockSessionIntegrationRaw(requestParameters: UnblockSessionIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+
+    /**
+     * PROTOTYPE. Its policy decides again, as it did before it was blocked. Kept in the activity. An admin\'s alone, as blocking is. 
+     * Lift a block, at once
+     */
+    unblockSessionIntegration(requestParameters: UnblockSessionIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
      * Creates request options for updateSession without sending the request
      * @param {string} sessionId 
      * @param {SessionUpdate} sessionUpdate 
@@ -933,6 +1703,79 @@ export interface SessionsApiInterface {
  * 
  */
 export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface {
+
+    /**
+     * Creates request options for acceptIntegrationOperations without sending the request
+     */
+    async acceptIntegrationOperationsRequestOpts(requestParameters: AcceptIntegrationOperationsOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling acceptIntegrationOperations().'
+            );
+        }
+
+        if (requestParameters['acceptIntegrationOperationsRequest'] == null) {
+            throw new runtime.RequiredError(
+                'acceptIntegrationOperationsRequest',
+                'Required parameter "acceptIntegrationOperationsRequest" was null or undefined when calling acceptIntegrationOperations().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}/accept`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: AcceptIntegrationOperationsRequestToJSON(requestParameters['acceptIntegrationOperationsRequest']),
+        };
+    }
+
+    /**
+     * PROTOTYPE. Accepted, an operation is decided by policies like the others. `all` accepts every one waiting and forgets those the document has no more. Requires an admin, with `brokers.write`. 
+     * Accept operations new to its API document
+     */
+    async acceptIntegrationOperationsRaw(requestParameters: AcceptIntegrationOperationsOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationDetail>> {
+        const requestOptions = await this.acceptIntegrationOperationsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IntegrationDetailFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. Accepted, an operation is decided by policies like the others. `all` accepts every one waiting and forgets those the document has no more. Requires an admin, with `brokers.write`. 
+     * Accept operations new to its API document
+     */
+    async acceptIntegrationOperations(requestParameters: AcceptIntegrationOperationsOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationDetail> {
+        const response = await this.acceptIntegrationOperationsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Creates request options for archiveSession without sending the request
@@ -994,6 +1837,222 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
      */
     async archiveSession(requestParameters: ArchiveSessionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Session> {
         const response = await this.archiveSessionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for blockSessionIntegration without sending the request
+     */
+    async blockSessionIntegrationRequestOpts(requestParameters: BlockSessionIntegrationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['sessionId'] == null) {
+            throw new runtime.RequiredError(
+                'sessionId',
+                'Required parameter "sessionId" was null or undefined when calling blockSessionIntegration().'
+            );
+        }
+
+        if (requestParameters['integration'] == null) {
+            throw new runtime.RequiredError(
+                'integration',
+                'Required parameter "integration" was null or undefined when calling blockSessionIntegration().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/sessions/{sessionId}/blocks/{integration}`;
+        urlPath = urlPath.replace('{sessionId}', encodeURIComponent(String(requestParameters['sessionId'])));
+        urlPath = urlPath.replace('{integration}', encodeURIComponent(String(requestParameters['integration'])));
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * PROTOTYPE. From its next request, the session\'s agent reads through the integration and does nothing else: change, publish and administer are denied whatever its policy, what was granted and what was approved say — a git push is rejected with the reason, and who blocked it. The session goes on as it is, its harness untouched. Its policy says who blocked it and when (`blocked`), until it is lifted (`DELETE`). Kept in the activity. An admin\'s alone: a person holding `profiles.write`; anyone else is refused (`403`). 
+     * Block the session\'s changes through one integration, at once
+     */
+    async blockSessionIntegrationRaw(requestParameters: BlockSessionIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.blockSessionIntegrationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * PROTOTYPE. From its next request, the session\'s agent reads through the integration and does nothing else: change, publish and administer are denied whatever its policy, what was granted and what was approved say — a git push is rejected with the reason, and who blocked it. The session goes on as it is, its harness untouched. Its policy says who blocked it and when (`blocked`), until it is lifted (`DELETE`). Kept in the activity. An admin\'s alone: a person holding `profiles.write`; anyone else is refused (`403`). 
+     * Block the session\'s changes through one integration, at once
+     */
+    async blockSessionIntegration(requestParameters: BlockSessionIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.blockSessionIntegrationRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for checkIntegrationPolicy without sending the request
+     */
+    async checkIntegrationPolicyRequestOpts(requestParameters: CheckIntegrationPolicyOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling checkIntegrationPolicy().'
+            );
+        }
+
+        if (requestParameters['checkIntegrationPolicyRequest'] == null) {
+            throw new runtime.RequiredError(
+                'checkIntegrationPolicyRequest',
+                'Required parameter "checkIntegrationPolicyRequest" was null or undefined when calling checkIntegrationPolicy().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}/policy-checks`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CheckIntegrationPolicyRequestToJSON(requestParameters['checkIntegrationPolicyRequest']),
+        };
+    }
+
+    /**
+     * PROTOTYPE. A parent the request\'s path does not say is asked of the integration\'s API, as the broker would. Requires `profiles.write`. 
+     * What a policy says of requests, and which grant decides, sending nothing
+     */
+    async checkIntegrationPolicyRaw(requestParameters: CheckIntegrationPolicyOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CheckIntegrationPolicy200Response>> {
+        const requestOptions = await this.checkIntegrationPolicyRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CheckIntegrationPolicy200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. A parent the request\'s path does not say is asked of the integration\'s API, as the broker would. Requires `profiles.write`. 
+     * What a policy says of requests, and which grant decides, sending nothing
+     */
+    async checkIntegrationPolicy(requestParameters: CheckIntegrationPolicyOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CheckIntegrationPolicy200Response> {
+        const response = await this.checkIntegrationPolicyRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for checkIntegrationTool without sending the request
+     */
+    async checkIntegrationToolRequestOpts(requestParameters: CheckIntegrationToolOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling checkIntegrationTool().'
+            );
+        }
+
+        if (requestParameters['checkIntegrationToolRequest'] == null) {
+            throw new runtime.RequiredError(
+                'checkIntegrationToolRequest',
+                'Required parameter "checkIntegrationToolRequest" was null or undefined when calling checkIntegrationTool().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}/tool-checks`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CheckIntegrationToolRequestToJSON(requestParameters['checkIntegrationToolRequest']),
+        };
+    }
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`: checking a source runs it. 
+     * What a tool\'s source says of itself, reviewed, without saving it
+     */
+    async checkIntegrationToolRaw(requestParameters: CheckIntegrationToolOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationToolCheck>> {
+        const requestOptions = await this.checkIntegrationToolRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IntegrationToolCheckFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`: checking a source runs it. 
+     * What a tool\'s source says of itself, reviewed, without saving it
+     */
+    async checkIntegrationTool(requestParameters: CheckIntegrationToolOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationToolCheck> {
+        const response = await this.checkIntegrationToolRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1144,6 +2203,219 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
     async createSessionToken(requestParameters: CreateSessionTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SessionToken> {
         const response = await this.createSessionTokenRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    /**
+     * Creates request options for decidePermissionRequest without sending the request
+     */
+    async decidePermissionRequestRequestOpts(requestParameters: DecidePermissionRequestRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['sessionId'] == null) {
+            throw new runtime.RequiredError(
+                'sessionId',
+                'Required parameter "sessionId" was null or undefined when calling decidePermissionRequest().'
+            );
+        }
+
+        if (requestParameters['requestId'] == null) {
+            throw new runtime.RequiredError(
+                'requestId',
+                'Required parameter "requestId" was null or undefined when calling decidePermissionRequest().'
+            );
+        }
+
+        if (requestParameters['permissionDecision'] == null) {
+            throw new runtime.RequiredError(
+                'permissionDecision',
+                'Required parameter "permissionDecision" was null or undefined when calling decidePermissionRequest().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/sessions/{sessionId}/permissions/requests/{requestId}`;
+        urlPath = urlPath.replace('{sessionId}', encodeURIComponent(String(requestParameters['sessionId'])));
+        urlPath = urlPath.replace('{requestId}', encodeURIComponent(String(requestParameters['requestId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PermissionDecisionToJSON(requestParameters['permissionDecision']),
+        };
+    }
+
+    /**
+     * PROTOTYPE. Its person or an admin decides, once. Requires `sessions.write`, over the session, and a person signed in to a UI: a session, a key or a token is refused (`403`). An `extension` — which widens the policy past its profile — is decided only by a person holding `profiles.write`; an `approval` of one request, by the session\'s person too. 
+     * Approve or deny what the session\'s agent asked for
+     */
+    async decidePermissionRequestRaw(requestParameters: DecidePermissionRequestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PermissionRequest>> {
+        const requestOptions = await this.decidePermissionRequestRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PermissionRequestFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. Its person or an admin decides, once. Requires `sessions.write`, over the session, and a person signed in to a UI: a session, a key or a token is refused (`403`). An `extension` — which widens the policy past its profile — is decided only by a person holding `profiles.write`; an `approval` of one request, by the session\'s person too. 
+     * Approve or deny what the session\'s agent asked for
+     */
+    async decidePermissionRequest(requestParameters: DecidePermissionRequestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PermissionRequest> {
+        const response = await this.decidePermissionRequestRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for deleteIntegration without sending the request
+     */
+    async deleteIntegrationRequestOpts(requestParameters: DeleteIntegrationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling deleteIntegration().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`. 
+     * Remove an integration
+     */
+    async deleteIntegrationRaw(requestParameters: DeleteIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.deleteIntegrationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`. 
+     * Remove an integration
+     */
+    async deleteIntegration(requestParameters: DeleteIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteIntegrationRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for deleteIntegrationTool without sending the request
+     */
+    async deleteIntegrationToolRequestOpts(requestParameters: DeleteIntegrationToolRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling deleteIntegrationTool().'
+            );
+        }
+
+        if (requestParameters['toolName'] == null) {
+            throw new runtime.RequiredError(
+                'toolName',
+                'Required parameter "toolName" was null or undefined when calling deleteIntegrationTool().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}/tools/{toolName}`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+        urlPath = urlPath.replace('{toolName}', encodeURIComponent(String(requestParameters['toolName'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`. 
+     * Remove a tool, every version of it
+     */
+    async deleteIntegrationToolRaw(requestParameters: DeleteIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.deleteIntegrationToolRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * PROTOTYPE. Requires an admin, with `brokers.write`. 
+     * Remove a tool, every version of it
+     */
+    async deleteIntegrationTool(requestParameters: DeleteIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteIntegrationToolRaw(requestParameters, initOverrides);
     }
 
     /**
@@ -1475,6 +2747,144 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
     }
 
     /**
+     * Creates request options for getIntegration without sending the request
+     */
+    async getIntegrationRequestOpts(requestParameters: GetIntegrationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling getIntegration().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * PROTOTYPE. Its declaration, whether its credential is set (never the credential), and each operation of its API with the effect it was classified into, by a rule or by a person\'s review. Requires `sessions.read`. 
+     * An integration as declared, and every operation of its catalogue
+     */
+    async getIntegrationRaw(requestParameters: GetIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationDetail>> {
+        const requestOptions = await this.getIntegrationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IntegrationDetailFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. Its declaration, whether its credential is set (never the credential), and each operation of its API with the effect it was classified into, by a rule or by a person\'s review. Requires `sessions.read`. 
+     * An integration as declared, and every operation of its catalogue
+     */
+    async getIntegration(requestParameters: GetIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationDetail> {
+        const response = await this.getIntegrationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for getIntegrationTool without sending the request
+     */
+    async getIntegrationToolRequestOpts(requestParameters: GetIntegrationToolRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling getIntegrationTool().'
+            );
+        }
+
+        if (requestParameters['toolName'] == null) {
+            throw new runtime.RequiredError(
+                'toolName',
+                'Required parameter "toolName" was null or undefined when calling getIntegrationTool().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['version'] != null) {
+            queryParameters['version'] = requestParameters['version'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}/tools/{toolName}`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+        urlPath = urlPath.replace('{toolName}', encodeURIComponent(String(requestParameters['toolName'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * PROTOTYPE. Requires `sessions.read`. 
+     * A tool, its source and review, and its versions
+     */
+    async getIntegrationToolRaw(requestParameters: GetIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationToolDetail>> {
+        const requestOptions = await this.getIntegrationToolRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IntegrationToolDetailFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. Requires `sessions.read`. 
+     * A tool, its source and review, and its versions
+     */
+    async getIntegrationTool(requestParameters: GetIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationToolDetail> {
+        const response = await this.getIntegrationToolRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for getLineage without sending the request
      */
     async getLineageRequestOpts(requestParameters: GetLineageRequest): Promise<runtime.RequestOpts> {
@@ -1658,6 +3068,69 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
     }
 
     /**
+     * Creates request options for getSessionPermissions without sending the request
+     */
+    async getSessionPermissionsRequestOpts(requestParameters: GetSessionPermissionsRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['sessionId'] == null) {
+            throw new runtime.RequiredError(
+                'sessionId',
+                'Required parameter "sessionId" was null or undefined when calling getSessionPermissions().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/sessions/{sessionId}/permissions`;
+        urlPath = urlPath.replace('{sessionId}', encodeURIComponent(String(requestParameters['sessionId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * PROTOTYPE. A session is its agent\'s principal: what it may do through each integration — its profile\'s policy, what the session overrides, and what people granted it since — and the requests it made. Requires `sessions.read`, over the session. 
+     * The policy attached to the session\'s principal
+     */
+    async getSessionPermissionsRaw(requestParameters: GetSessionPermissionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SessionPermissions>> {
+        const requestOptions = await this.getSessionPermissionsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SessionPermissionsFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. A session is its agent\'s principal: what it may do through each integration — its profile\'s policy, what the session overrides, and what people granted it since — and the requests it made. Requires `sessions.read`, over the session. 
+     * The policy attached to the session\'s principal
+     */
+    async getSessionPermissions(requestParameters: GetSessionPermissionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SessionPermissions> {
+        const response = await this.getSessionPermissionsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for getSessionShares without sending the request
      */
     async getSessionSharesRequestOpts(requestParameters: GetSessionSharesRequest): Promise<runtime.RequestOpts> {
@@ -1717,6 +3190,79 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
      */
     async getSessionShares(requestParameters: GetSessionSharesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SessionShares> {
         const response = await this.getSessionSharesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for integrationAccess without sending the request
+     */
+    async integrationAccessRequestOpts(requestParameters: IntegrationAccessOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling integrationAccess().'
+            );
+        }
+
+        if (requestParameters['integrationAccessRequest'] == null) {
+            throw new runtime.RequiredError(
+                'integrationAccessRequest',
+                'Required parameter "integrationAccessRequest" was null or undefined when calling integrationAccess().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}/access`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: IntegrationAccessRequestToJSON(requestParameters['integrationAccessRequest']),
+        };
+    }
+
+    /**
+     * PROTOTYPE. For a policy as it is being written, or a session — its profile\'s policy and what people granted it since. Requires `sessions.read`; a session\'s, over that session; a policy being written, `profiles.write`. 
+     * What a principal can actually do on it
+     */
+    async integrationAccessRaw(requestParameters: IntegrationAccessOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationAccess>> {
+        const requestOptions = await this.integrationAccessRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IntegrationAccessFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. For a policy as it is being written, or a session — its profile\'s policy and what people granted it since. Requires `sessions.read`; a session\'s, over that session; a policy being written, `profiles.write`. 
+     * What a principal can actually do on it
+     */
+    async integrationAccess(requestParameters: IntegrationAccessOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationAccess> {
+        const response = await this.integrationAccessRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1784,7 +3330,7 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
     }
 
     /**
-     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
+     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read. And what an admin did to a session while it ran — an egress rule paused or resumed, an integration blocked or unblocked —, the session\'s, `kind: api` with no `actor`: its `action` says who did what.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
      * What sessions did through their brokers, newest first
      */
     async listActivityRaw(requestParameters: ListActivityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ActivityPage>> {
@@ -1795,11 +3341,188 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
     }
 
     /**
-     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
+     * Every request a session\'s machine sent through a broker, and the answer — recorded as it passed, not said by the session: an MCP connector\'s tool called, a `git push` and the refs it moved, a request through an http broker, a host opened through `egress`, a tunnel, a session or an image asked for. Kept a while (`--activity-kept`, a week by default) and then forgotten; kept after its session is deleted, until then.  Where the sandboxes daemon keeps a record of every brokered request — its access gateway\'s feed, which this server reads — that record is the entry, through any broker: this server\'s own, a shared one the daemon dials, one a person\'s own program serves (`kind: gateway`, with how it ended and what it carried). Before a daemon has one, this server records the brokers it serves itself, and nothing else.  The `llm` broker\'s calls are here as any broker\'s: each a call its harness made to the model from the session\'s sandbox.  And beside what sessions did, every call the Runyard platform made to this server\'s API with a platform token: `kind: api`, `actor: platform`, no session\'s and nobody\'s — an admin\'s to read. And what an admin did to a session while it ran — an egress rule paused or resumed, an integration blocked or unblocked —, the session\'s, `kind: api` with no `actor`: its `action` says who did what.  And every program a session\'s machine ran, as its kernel recorded it before it ran (`kind: exec`): through no broker, and many for each command a harness runs, so listed only when asked for, with `kind=exec`.  And what a session\'s sandbox tried to reach and was refused (`kind: refused`): a name no egress rule allows (`action: resolve`, `target` the name, `error` why), or an address that is not open (`action: connect tcp`, `target` its address and port). Read from each running sandbox\'s report every half a minute, so one entry stands for every time it was refused since it was last read (`hits`); what a sandbox is refused just before it sleeps may not be read.  With `incidents=true`, only what did not go as asked: what was refused, and every request that failed — answered `4xx` or `5xx`, with an error, or ended by the gateway any way but `ok`.  A summary of each, the newest first; `GET /v1/activity/{activityId}` is one whole. A member reads their own sessions\'; an admin, everyone\'s. 
      * What sessions did through their brokers, newest first
      */
     async listActivity(requestParameters: ListActivityRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ActivityPage> {
         const response = await this.listActivityRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listIntegrationTools without sending the request
+     */
+    async listIntegrationToolsRequestOpts(requestParameters: ListIntegrationToolsRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling listIntegrationTools().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}/tools`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * PROTOTYPE. Each tool is a short JavaScript function the server runs in a sandbox, served to a session as one of the tools of an MCP server named for the integration. Its calls of the API go through the integration\'s broker, which adds the credential. Requires `sessions.read`. 
+     * The tools an admin wrote for an integration
+     */
+    async listIntegrationToolsRaw(requestParameters: ListIntegrationToolsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationToolList>> {
+        const requestOptions = await this.listIntegrationToolsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IntegrationToolListFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. Each tool is a short JavaScript function the server runs in a sandbox, served to a session as one of the tools of an MCP server named for the integration. Its calls of the API go through the integration\'s broker, which adds the credential. Requires `sessions.read`. 
+     * The tools an admin wrote for an integration
+     */
+    async listIntegrationTools(requestParameters: ListIntegrationToolsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationToolList> {
+        const response = await this.listIntegrationToolsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listIntegrations without sending the request
+     */
+    async listIntegrationsRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * PROTOTYPE. Each integration\'s operations, classified into four effects from its OpenAPI document: read, change, publish, administer. Requires `sessions.read`. 
+     * The integrations a policy speaks of, and their operations by effect
+     */
+    async listIntegrationsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationList>> {
+        const requestOptions = await this.listIntegrationsRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IntegrationListFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. Each integration\'s operations, classified into four effects from its OpenAPI document: read, change, publish, administer. Requires `sessions.read`. 
+     * The integrations a policy speaks of, and their operations by effect
+     */
+    async listIntegrations(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationList> {
+        const response = await this.listIntegrationsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listPermissionRequests without sending the request
+     */
+    async listPermissionRequestsRequestOpts(requestParameters: ListPermissionRequestsRequest): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        if (requestParameters['state'] != null) {
+            queryParameters['state'] = requestParameters['state'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/permissions/requests`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * PROTOTYPE. A member reads their own sessions\'; an admin, everyone\'s. Requires `sessions.read`. 
+     * What agents asked for, the pending first
+     */
+    async listPermissionRequestsRaw(requestParameters: ListPermissionRequestsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PermissionRequestList>> {
+        const requestOptions = await this.listPermissionRequestsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PermissionRequestListFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. A member reads their own sessions\'; an admin, everyone\'s. Requires `sessions.read`. 
+     * What agents asked for, the pending first
+     */
+    async listPermissionRequests(requestParameters: ListPermissionRequestsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PermissionRequestList> {
+        const response = await this.listPermissionRequestsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1911,6 +3634,160 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
     }
 
     /**
+     * Creates request options for putIntegration without sending the request
+     */
+    async putIntegrationRequestOpts(requestParameters: PutIntegrationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling putIntegration().'
+            );
+        }
+
+        if (requestParameters['integrationWrite'] == null) {
+            throw new runtime.RequiredError(
+                'integrationWrite',
+                'Required parameter "integrationWrite" was null or undefined when calling putIntegration().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: IntegrationWriteToJSON(requestParameters['integrationWrite']),
+        };
+    }
+
+    /**
+     * PROTOTYPE. An operator declares a system the agents may reach: where it is, the document describing its API (OpenAPI 3, Swagger 2 or a Google Discovery document, fetched from `spec.url` or sent as `specDocument`), how a request names the resource it acts on, and the credential the server adds — which no agent ever holds. Every operation is classified as it is saved; `overrides` are the review. A `secret` left out keeps the one set. Requires an admin, with `brokers.write`. A name a declared broker has is refused (`409`); one of the built-in brokers\' (`llm`, `egress`, `tunnels`, `sessions`, …) or beginning `mcp-`, `400`. 
+     * Declare an integration, or change its declaration
+     */
+    async putIntegrationRaw(requestParameters: PutIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationDetail>> {
+        const requestOptions = await this.putIntegrationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IntegrationDetailFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. An operator declares a system the agents may reach: where it is, the document describing its API (OpenAPI 3, Swagger 2 or a Google Discovery document, fetched from `spec.url` or sent as `specDocument`), how a request names the resource it acts on, and the credential the server adds — which no agent ever holds. Every operation is classified as it is saved; `overrides` are the review. A `secret` left out keeps the one set. Requires an admin, with `brokers.write`. A name a declared broker has is refused (`409`); one of the built-in brokers\' (`llm`, `egress`, `tunnels`, `sessions`, …) or beginning `mcp-`, `400`. 
+     * Declare an integration, or change its declaration
+     */
+    async putIntegration(requestParameters: PutIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationDetail> {
+        const response = await this.putIntegrationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for putIntegrationTool without sending the request
+     */
+    async putIntegrationToolRequestOpts(requestParameters: PutIntegrationToolRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling putIntegrationTool().'
+            );
+        }
+
+        if (requestParameters['toolName'] == null) {
+            throw new runtime.RequiredError(
+                'toolName',
+                'Required parameter "toolName" was null or undefined when calling putIntegrationTool().'
+            );
+        }
+
+        if (requestParameters['integrationToolWrite'] == null) {
+            throw new runtime.RequiredError(
+                'integrationToolWrite',
+                'Required parameter "integrationToolWrite" was null or undefined when calling putIntegrationTool().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}/tools/{toolName}`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+        urlPath = urlPath.replace('{toolName}', encodeURIComponent(String(requestParameters['toolName'])));
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: IntegrationToolWriteToJSON(requestParameters['integrationToolWrite']),
+        };
+    }
+
+    /**
+     * PROTOTYPE. Refused (`400`, with the line) when the source is not a tool. Nothing changes when it is the latest version again; a version is never changed, and going back is saving an old one. Requires an admin, with `brokers.write`. 
+     * Save a tool, as its next version
+     */
+    async putIntegrationToolRaw(requestParameters: PutIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationToolDetail>> {
+        const requestOptions = await this.putIntegrationToolRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IntegrationToolDetailFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. Refused (`400`, with the line) when the source is not a tool. Nothing changes when it is the latest version again; a version is never changed, and going back is saving an old one. Requires an admin, with `brokers.write`. 
+     * Save a tool, as its next version
+     */
+    async putIntegrationTool(requestParameters: PutIntegrationToolRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationToolDetail> {
+        const response = await this.putIntegrationToolRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for putSessionShares without sending the request
      */
     async putSessionSharesRequestOpts(requestParameters: PutSessionSharesRequest): Promise<runtime.RequestOpts> {
@@ -1984,6 +3861,69 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
     }
 
     /**
+     * Creates request options for refreshIntegration without sending the request
+     */
+    async refreshIntegrationRequestOpts(requestParameters: RefreshIntegrationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling refreshIntegration().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}/refresh`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * PROTOTYPE. What the document added is blocked until a person accepts it; what it lost is listed. Requires an admin, with `brokers.write`. 
+     * Fetch its API document again
+     */
+    async refreshIntegrationRaw(requestParameters: RefreshIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationDetail>> {
+        const requestOptions = await this.refreshIntegrationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IntegrationDetailFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. What the document added is blocked until a person accepts it; what it lost is listed. Requires an admin, with `brokers.write`. 
+     * Fetch its API document again
+     */
+    async refreshIntegration(requestParameters: RefreshIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationDetail> {
+        const response = await this.refreshIntegrationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for restoreSession without sending the request
      */
     async restoreSessionRequestOpts(requestParameters: RestoreSessionRequest): Promise<runtime.RequestOpts> {
@@ -2041,6 +3981,79 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
      */
     async restoreSession(requestParameters: RestoreSessionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Session> {
         const response = await this.restoreSessionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for runIntegrationTool without sending the request
+     */
+    async runIntegrationToolRequestOpts(requestParameters: RunIntegrationToolOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['integrationName'] == null) {
+            throw new runtime.RequiredError(
+                'integrationName',
+                'Required parameter "integrationName" was null or undefined when calling runIntegrationTool().'
+            );
+        }
+
+        if (requestParameters['runIntegrationToolRequest'] == null) {
+            throw new runtime.RequiredError(
+                'runIntegrationToolRequest',
+                'Required parameter "runIntegrationToolRequest" was null or undefined when calling runIntegrationTool().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/integrations/{integrationName}/tool-runs`;
+        urlPath = urlPath.replace('{integrationName}', encodeURIComponent(String(requestParameters['integrationName'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: RunIntegrationToolRequestToJSON(requestParameters['runIntegrationToolRequest']),
+        };
+    }
+
+    /**
+     * PROTOTYPE. Runs it as a session would, with the integration\'s credential, and no policy but the tool\'s own: its declared calls and its effect. Unless `live`, a call that changes anything is not sent, and is shown as what would have been sent. Requires an admin, with `brokers.write`. 
+     * Try a tool\'s source with an input
+     */
+    async runIntegrationToolRaw(requestParameters: RunIntegrationToolOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<IntegrationToolRun>> {
+        const requestOptions = await this.runIntegrationToolRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IntegrationToolRunFromJSON(jsonValue));
+    }
+
+    /**
+     * PROTOTYPE. Runs it as a session would, with the integration\'s credential, and no policy but the tool\'s own: its declared calls and its effect. Unless `live`, a call that changes anything is not sent, and is shown as what would have been sent. Requires an admin, with `brokers.write`. 
+     * Try a tool\'s source with an input
+     */
+    async runIntegrationTool(requestParameters: RunIntegrationToolOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<IntegrationToolRun> {
+        const response = await this.runIntegrationToolRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -2248,6 +4261,76 @@ export class SessionsApi extends runtime.BaseAPI implements SessionsApiInterface
     async startSession(requestParameters: StartSessionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Session> {
         const response = await this.startSessionRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    /**
+     * Creates request options for unblockSessionIntegration without sending the request
+     */
+    async unblockSessionIntegrationRequestOpts(requestParameters: UnblockSessionIntegrationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['sessionId'] == null) {
+            throw new runtime.RequiredError(
+                'sessionId',
+                'Required parameter "sessionId" was null or undefined when calling unblockSessionIntegration().'
+            );
+        }
+
+        if (requestParameters['integration'] == null) {
+            throw new runtime.RequiredError(
+                'integration',
+                'Required parameter "integration" was null or undefined when calling unblockSessionIntegration().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("apiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("platform", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/sessions/{sessionId}/blocks/{integration}`;
+        urlPath = urlPath.replace('{sessionId}', encodeURIComponent(String(requestParameters['sessionId'])));
+        urlPath = urlPath.replace('{integration}', encodeURIComponent(String(requestParameters['integration'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * PROTOTYPE. Its policy decides again, as it did before it was blocked. Kept in the activity. An admin\'s alone, as blocking is. 
+     * Lift a block, at once
+     */
+    async unblockSessionIntegrationRaw(requestParameters: UnblockSessionIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.unblockSessionIntegrationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * PROTOTYPE. Its policy decides again, as it did before it was blocked. Kept in the activity. An admin\'s alone, as blocking is. 
+     * Lift a block, at once
+     */
+    async unblockSessionIntegration(requestParameters: UnblockSessionIntegrationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.unblockSessionIntegrationRaw(requestParameters, initOverrides);
     }
 
     /**

@@ -13,7 +13,9 @@ All URIs are relative to *http://127.0.0.1:8140*
 | [**listOwnTunnels**](SandboxApi.md#listowntunnels) | **GET** /v1/tunnels | Every tunnel of the caller\&#39;s sessions |
 | [**listSandboxProcesses**](SandboxApi.md#listsandboxprocesses) | **GET** /v1/sessions/{sessionId}/sandbox/processes | What is running in the session\&#39;s machine |
 | [**listTunnels**](SandboxApi.md#listtunnels) | **GET** /v1/sessions/{sessionId}/tunnels | The ports the session published, and their addresses |
+| [**pauseEgressRule**](SandboxApi.md#pauseegressrule) | **PUT** /v1/sessions/{sessionId}/egress/{ruleName}/pause | Pause a rule of the session\&#39;s sandbox, at once |
 | [**readFile**](SandboxApi.md#readfile) | **GET** /v1/sessions/{sessionId}/files/content | A file\&#39;s bytes |
+| [**resumeEgressRule**](SandboxApi.md#resumeegressrule) | **DELETE** /v1/sessions/{sessionId}/egress/{ruleName}/pause | Resume a paused rule, at once |
 | [**writeFile**](SandboxApi.md#writefile) | **PUT** /v1/sessions/{sessionId}/files/content | Write a file, making its directories |
 
 
@@ -732,6 +734,88 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## pauseEgressRule
+
+> pauseEgressRule(sessionId, ruleName)
+
+Pause a rule of the session\&#39;s sandbox, at once
+
+The rule is kept, as it was written, and opens nothing: its names no longer resolve and the addresses they were pinned to are closed, from the next connection — one already open goes on until it ends. Neither the session nor its egress broker opens what it opened again while it is paused. Listed &#x60;paused&#x60; until it is resumed (&#x60;DELETE&#x60;). Kept in the activity. An admin\&#39;s alone: anyone else is refused (&#x60;403&#x60;). 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SandboxApi,
+} from '@runyard-ai/runyard-sdk';
+import type { PauseEgressRuleRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SandboxApi(config);
+
+  const body = {
+    // string
+    sessionId: sessionId_example,
+    // string | The rule\'s `name`.
+    ruleName: ruleName_example,
+  } satisfies PauseEgressRuleRequest;
+
+  try {
+    const data = await api.pauseEgressRule(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **sessionId** | `string` |  | [Defaults to `undefined`] |
+| **ruleName** | `string` | The rule\&#39;s &#x60;name&#x60;. | [Defaults to `undefined`] |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Paused. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+| **409** | Not in the state this needs (&#x60;conflict&#x60;), a different spec under an id already used (&#x60;spec_conflict&#x60;), or still used by something (&#x60;in_use&#x60;).  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## readFile
 
 > Blob readFile(sessionId, path)
@@ -810,6 +894,88 @@ example().catch(console.error);
 | **404** | Nothing by that id. |  -  |
 | **409** | Not in the state this needs (&#x60;conflict&#x60;), a different spec under an id already used (&#x60;spec_conflict&#x60;), or still used by something (&#x60;in_use&#x60;).  |  -  |
 | **413** | Bigger than &#x60;limits&#x60; allows. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## resumeEgressRule
+
+> resumeEgressRule(sessionId, ruleName)
+
+Resume a paused rule, at once
+
+It opens what it did again, its names pinned again as they are next resolved. Kept in the activity. An admin\&#39;s alone, as pausing is. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  SandboxApi,
+} from '@runyard-ai/runyard-sdk';
+import type { ResumeEgressRuleRequest } from '@runyard-ai/runyard-sdk';
+
+async function example() {
+  console.log("🚀 Testing @runyard-ai/runyard-sdk SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: console
+    apiKey: "YOUR API KEY",
+    // Configure HTTP bearer authorization: apiKey
+    accessToken: "YOUR BEARER TOKEN",
+    // Configure HTTP bearer authorization: platform
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new SandboxApi(config);
+
+  const body = {
+    // string
+    sessionId: sessionId_example,
+    // string | The rule\'s `name`.
+    ruleName: ruleName_example,
+  } satisfies ResumeEgressRuleRequest;
+
+  try {
+    const data = await api.resumeEgressRule(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **sessionId** | `string` |  | [Defaults to `undefined`] |
+| **ruleName** | `string` | The rule\&#39;s &#x60;name&#x60;. | [Defaults to `undefined`] |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+[console](../README.md#console), [apiKey](../README.md#apiKey), [platform](../README.md#platform)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Resumed. |  -  |
+| **401** | No key, or not a working one — one answer for every cause. |  -  |
+| **403** | The key works, and lacks the scope this needs — or its person, what this is. |  -  |
+| **404** | Nothing by that id. |  -  |
+| **409** | Not in the state this needs (&#x60;conflict&#x60;), a different spec under an id already used (&#x60;spec_conflict&#x60;), or still used by something (&#x60;in_use&#x60;).  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
